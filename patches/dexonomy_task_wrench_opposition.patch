@@ -1,0 +1,335 @@
+diff --git a/dexonomy/config/op/init.yaml b/dexonomy/config/op/init.yaml
+index e8d9599..bf460b1 100644
+--- a/dexonomy/config/op/init.yaml
++++ b/dexonomy/config/op/init.yaml
+@@ -12,6 +12,31 @@ object:
+ 
+ matcher:
+   opt_step: 100
++  struct:  # Exp W torque-resisting structure terms (all off by default = original Dexonomy); see gen_init.HandObjMatcher
++    w_span: 0.0
++    span_frac: 0.9
++    w_couple: 0.0
++    couple_frac: 0.5
++    root_w: 1.0
++    temp: 0.003
++  joint_struct:  # Exp W approach 1 (dexonomy/op/init_struct.py): pose + finger joints with structure terms; off by default
++    enable: false
++    steps: 200
++    w_span: 0.0
++    w_couple: 0.0
++    root_w: 1.0
++    link_radius: 0.008
++    dq_scale: 0.5
++    lr_q: 0.01
++    lr_pose: 0.002
++    pos_thre: 0.002
++    span_ref: 0.0
++    w_cap: 0.0          # torque-capacity term (LP + envelope-theorem gradient), Exp X step 2
++    cap_every: 10
++    mu: 1.0
++    edges: 8
++    mass: 0.895
++    gravity_dir: [0.0, -1.0, 0.0]
+ 
+ filter:
+   general:
+diff --git a/dexonomy/data/obj_loader.py b/dexonomy/data/obj_loader.py
+index deab279..0be0e80 100644
+--- a/dexonomy/data/obj_loader.py
++++ b/dexonomy/data/obj_loader.py
+@@ -98,7 +98,9 @@ class ObjSampleDataset(Dataset):
+             scene_cfg["task"]["type"] == "force_closure"
+             or scene_cfg["task"]["type"] == "keyframe"
+         ):
+-            ext_wrench = np.zeros(6)
++            # optional task load (e.g. tool weight + motor reaction torque), in QP units (1 unit ~ 10 N / 10 N m),
++            # applied at the object's centre of mass; the contact forces must cancel it (QP filters + squeeze pose)
++            ext_wrench = np.asarray(scene_cfg["task"].get("ext_wrench", np.zeros(6)), dtype=np.float64)
+         else:
+             raise NotImplementedError(
+                 f"Unsupported task type: {scene_cfg['task']['type']}. Avaiable choices: 'hinge', 'slide', 'force_closure', 'keyframe'."
+diff --git a/dexonomy/main.py b/dexonomy/main.py
+index 64374b3..af1948e 100644
+--- a/dexonomy/main.py
++++ b/dexonomy/main.py
+@@ -1,3 +1,4 @@
++import os
+ import sys
+ import random
+ import logging
+@@ -10,7 +11,7 @@ import torch
+ 
+ from dexonomy.op import *
+ 
+-seed = 12
++seed = int(os.environ.get("DEXO_SEED", 12))  # default 12 as upstream; DEXO_SEED gives independent runs
+ np.random.seed(seed)
+ torch.manual_seed(seed)
+ random.seed(seed)
+diff --git a/dexonomy/op/gen_grasp.py b/dexonomy/op/gen_grasp.py
+index d584c01..ac9c060 100644
+--- a/dexonomy/op/gen_grasp.py
++++ b/dexonomy/op/gen_grasp.py
+@@ -31,8 +31,114 @@ class GraspFilter:
+         if "qp" in self.cfg and self.cfg.qp:
+             if not self._qp_filter(ho_c, info["ext_wrench"], info["ext_center"]):
+                 return False, ho_c
++            # optional extra task loads that the same contacts must also be able to resist (e.g. the motor torque in
++            # both directions); the squeeze pose still comes from the primary ext_wrench
++            for w_alt in (info.get("ext_wrench_alt", []) if info is not None else []):
++                _, err = ContactQP(miu_coef=self.cfg.qp.miu_coef).solve(
++                    ho_c["pos"], ho_c["normal"], np.asarray(w_alt, dtype=np.float64), info["ext_center"])
++                if err > self.cfg.qp.thre:
++                    logging.debug(f"{self.log_name} bad QP error {err} for extra load {w_alt}")
++                    return False, ho_c
++        if info is not None and info.get("opp_min_deg") is not None and not self._opposition_filter(ho_c, info):
++            return False, ho_c
++        if info is not None and info.get("structure_rule") and not self._structure_filter(ho_c, info):
++            return False, ho_c
++        if info is not None and info.get("structure_hf") is not None and not self._structure_hf_filter(ho_c, info):
++            return False, ho_c
+         return True, ho_c
+ 
++    def _chains(self):
++        """hand-agnostic chains from the kinematic tree (cached): chain id per body name (subtrees of the palm's children),
++        leaf = body with collision geometry and no geometry below it; palm = the body whose name contains 'palm'."""
++        if getattr(self, "_chain_cache", None) is not None:
++            return self._chain_cache
++        m = self.sim_env._model; pre = self.sim_env._cfg.hand_prefix
++        names = [m.body(i).name for i in range(m.nbody)]
++        hand = [i for i, n in enumerate(names) if n.startswith(pre)]
++        palm = [i for i in hand if "palm" in names[i].removeprefix(pre)][0]
++        kids = {i: [j for j in hand if m.body_parentid[j] == i] for i in hand}
++        ngeom = {i: int(m.body_geomnum[i]) for i in hand}
++        below = lambda i: sum(ngeom[j] + below(j) for j in kids[i])
++        cid, leaf = {}, {}
++        for c, r in enumerate(kids[palm]):
++            st = [r]
++            while st:
++                b = st.pop(); n = names[b].removeprefix(pre); cid[n] = c; leaf[n] = ngeom[b] > 0 and below(b) == 0; st += kids[b]
++        self._chain_cache = (cid, leaf); return self._chain_cache
++
++    def _structure_hf_filter(self, ho_c: dict, info: dict) -> bool:
++        """Hand-agnostic power-wrap structure on this hand's contacts (Exp V): axial spread of the finger-chain contacts
++        along the handle axis >= span_min [m] AND share of finger-chain contacts on last links <= leaf_max.
++        structure_hf = dict(span_min, leaf_max); a negative span_min logs the two values and always passes (calibration)."""
++        hf = info["structure_hf"]; cid, leaf = self._chains()
++        a = np.asarray(info["handle_axis"], dtype=np.float64); a = a / np.linalg.norm(a); c = np.asarray(info["handle_center"], dtype=np.float64)
++        ax, lf, mom = [], [], []
++        tq = np.asarray(info.get("torque_axis") if info.get("torque_axis") is not None else [1.0, 0.0, 0.0], dtype=np.float64); tq = tq / np.linalg.norm(tq)
++        for name, p, nn in zip(ho_c["bn1"], np.asarray(ho_c["pos"], dtype=np.float64), np.asarray(ho_c["normal"], dtype=np.float64)):
++            if name in cid:
++                ax.append(float((p - c) @ a)); lf.append(bool(leaf[name])); mom.append(float(np.cross(p - c, nn) @ tq))
++        span = (max(ax) - min(ax)) if ax else 0.0; lshare = float(np.mean(lf)) if lf else 1.0
++        if hf["span_min"] < 0:
++            mom = np.array(mom) if mom else np.zeros(1); couple = min(max(mom.max(), 0.0), max(-mom.min(), 0.0))
++            logging.info(f"{self.log_name} HFMETRIC span {span:.5f} leaf {lshare:.3f} nchain {len(set(cid[n] for n in ho_c['bn1'] if n in cid))} couple {couple:.5f}")
++            return True
++        return bool(span >= hf["span_min"] and lshare <= hf["leaf_max"])
++
++    def _structure_filter(self, ho_c: dict, info: dict) -> bool:
++        """Torque-resisting structure rule on this hand's contacts (all four): thumb opposition >= 120 deg around the
++        handle axis (thumb contacts vs the other fingers'), the thumb touches with a non-distal segment, the fingers'
++        contacts are mostly non-distal (distal share <= 0.5), the ring finger is in contact."""
++        a = np.asarray(info["handle_axis"], dtype=np.float64); a = a / np.linalg.norm(a)
++        c = np.asarray(info["handle_center"], dtype=np.float64)
++        e1 = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(a, e1)
++        th_dirs, fi_dirs, fi_distal, thumb_body, ring = [], [], [], False, False
++        for name, p in zip(ho_c["bn1"], np.asarray(ho_c["pos"], dtype=np.float64)):
++            n = name.split("_", 1)[-1]; d = n[:2]
++            v = p - c; u = np.array([v @ e1, v @ e2]); nu = np.linalg.norm(u)
++            if nu < 1e-9 or d not in ("th", "ff", "mf", "rf", "lf") or "metacarpal" in n:
++                continue
++            u = u / nu
++            if d == "th":
++                th_dirs.append(u); thumb_body |= ("distal" not in n and "base" not in n)
++            else:
++                fi_dirs.append(u); fi_distal.append("distal" in n); ring |= d == "rf"
++        if not th_dirs or not fi_dirs:
++            logging.info(f"{self.log_name} structure rule: no thumb/finger contacts; bodies {sorted(set(ho_c['bn1']))}")
++            return False
++        d1, d2 = np.mean(th_dirs, 0), np.mean(fi_dirs, 0)
++        opp = np.degrees(np.arccos(np.clip(d1 @ d2 / (np.linalg.norm(d1) * np.linalg.norm(d2) + 1e-9), -1, 1)))
++        ok = opp >= 120 and thumb_body and np.mean(fi_distal) <= 0.5 and ring
++        if not ok:
++            logging.info(f"{self.log_name} structure rule: opp {opp:.0f}, thumb body {thumb_body}, distal {np.mean(fi_distal):.2f}, ring {ring}")
++        return bool(ok)
++
++    def _opposition_filter(self, ho_c: dict, info: dict) -> bool:
++        """Digit opposition around a handle axis (hand-agnostic): contacts grouped by digit (body name prefix, palm /
++        metacarpal / wrist excluded); the largest angle, around the axis, between the mean contact directions of any two
++        digits must reach opp_min_deg (e.g. 180 - 2 atan(mu): two contacts can squeeze the handle inside their
++        friction cones)."""
++        a = np.asarray(info["handle_axis"], dtype=np.float64); a = a / np.linalg.norm(a)
++        c = np.asarray(info["handle_center"], dtype=np.float64)
++        e1 = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(a, e1)
++        groups = {}
++        for name, p in zip(ho_c["bn1"], np.asarray(ho_c["pos"], dtype=np.float64)):
++            n = name.split("_", 1)[-1]
++            if any(k in n for k in ("palm", "metacarpal", "wrist", "forearm")):
++                continue
++            v = p - c; u = np.array([v @ e1, v @ e2]); nu = np.linalg.norm(u)
++            if nu > 1e-9:
++                groups.setdefault(n[:2], []).append(u / nu)
++        dirs = [np.mean(g, 0) for g in groups.values()]
++        best = 0.0
++        for i in range(len(dirs)):
++            for j in range(i + 1, len(dirs)):
++                cosang = dirs[i] @ dirs[j] / (np.linalg.norm(dirs[i]) * np.linalg.norm(dirs[j]) + 1e-9)
++                best = max(best, float(np.degrees(np.arccos(np.clip(cosang, -1, 1)))))
++        if best < info["opp_min_deg"]:
++            logging.debug(f"{self.log_name} digit opposition {best:.0f} < {info['opp_min_deg']:.0f} deg")
++            return False
++        return True
++
+     def early_stop(self) -> bool:
+         contact_thre = self.cfg.contact.thre if "contact" in self.cfg else None
+         ho_c, hh_c = self.sim_env.get_contacts(contact_thre)
+@@ -134,6 +240,9 @@ def _single_grasp(param):
+         scene_cfg = grasp_data['scene_cfg']
+     else:
+         scene_cfg = load_scene_cfg(grasp_data["scene_path"])
++    grasp_data["ext_wrench_alt"] = list(scene_cfg["task"].get("ext_wrench_alt", []))
++    for k in ("opp_min_deg", "handle_axis", "handle_center", "structure_rule", "structure_hf", "torque_axis"):      # optional opposition / structure requirements
++        grasp_data[k] = scene_cfg["task"].get(k)
+     sim_env = MuJoCo_OptEnv(
+         hand_cfg=HandCfg(xml_path=cfg.hand.xml_path, freejoint=True),
+         scene_cfg=scene_cfg,
+diff --git a/dexonomy/op/gen_init.py b/dexonomy/op/gen_init.py
+index c964c5f..b5c81fd 100644
+--- a/dexonomy/op/gen_init.py
++++ b/dexonomy/op/gen_init.py
+@@ -196,12 +196,72 @@ class InitFilter:
+         return data
+ 
+ 
+-class HandObjMatcher:
++def _hand_chains(xml_path):
++    """hand-agnostic chains from the kinematic tree: {body name: (chain id, is_leaf)} for finger-chain bodies (subtrees of
++    the palm's children; palm = the body whose name contains 'palm'; leaf = has geometry, none below it)."""
++    import mujoco
++    m = mujoco.MjModel.from_xml_path(xml_path); names = [m.body(i).name for i in range(m.nbody)]
++    palm = [i for i, n in enumerate(names) if "palm" in n][0]
++    kids = {i: [j for j in range(m.nbody) if m.body_parentid[j] == i and j != i] for i in range(m.nbody)}
++    below = lambda i: sum(int(m.body_geomnum[j]) + below(j) for j in kids[i])
++    out = {}
++    for c, r in enumerate(kids[palm]):
++        st = [r]
++        while st:
++            b = st.pop(); out[names[b]] = (c, int(m.body_geomnum[b]) > 0 and below(b) == 0); st += kids[b]
++    return out
+ 
+-    def __init__(self, cfg: dict, device: torch.device, coll_env: WarpCollisionEnv):
++
++class HandObjMatcher:
++    """Matches template contacts to the object surface by optimising the hand pose (rigid template).
++    Optional torque-resisting STRUCTURE terms (Exp W; cfg.struct, all weights 0 = the original Dexonomy objective; geometry
++    from the scene task: handle_axis, handle_center, torque_axis, in the world frame):
++      span    w_span * relu(span_frac * S - span)^2 / S^2: span = soft axial extent (along the handle) of the template's
++              finger-chain contact points, S = the template's own largest extent of those points (its first principal
++              direction): the contact spread is turned along the handle (lever arm against the tilting moment)
++      couple  w_couple * relu(couple_frac * S/2 - min(M+, M-))^2 / S^2: M+ / M- = soft max of the positive / negative
++              moments about the torque axis of unit pushes into the object at the contacts, m = ((p - c) x f) . t
++              (both rotation directions resisted by a force couple)
++      root    the distance term of non-leaf finger-chain contacts x root_w (root contacts are placed first)
++    """
++
++    def __init__(self, cfg: dict, device: torch.device, coll_env: WarpCollisionEnv, xml_path: str = None):
+         self.cfg = cfg
+         self.device = device
+         self.coll_env = coll_env
++        st = cfg.get("struct", None)
++        self.st = None
++        if st is not None and (st.get("w_span", 0) > 0 or st.get("w_couple", 0) > 0 or st.get("root_w", 1.0) != 1.0):
++            self.st = dict(st); self.chains = _hand_chains(xml_path)
++            logging.info(f"init structure terms {self.st}")
++
++    def _struct_setup(self, tmpl_sample, obj_sample):
++        names = list(tmpl_sample["hand_cbody"]); ch = [n in self.chains for n in names]
++        nonleaf = [n in self.chains and not self.chains[n][1] for n in names]
++        task = obj_sample["scene_cfg"][0]["task"]
++        a = torch.tensor(np.asarray(task["handle_axis"], dtype=np.float32), device=self.device); a = a / a.norm()
++        t = torch.tensor(np.asarray(task.get("torque_axis", [1.0, 0.0, 0.0]), dtype=np.float32), device=self.device); t = t / t.norm()
++        c = torch.tensor(np.asarray(task.get("handle_center", [0.0, 0.0, 0.0]), dtype=np.float32), device=self.device)
++        chm = torch.tensor(ch, device=self.device)
++        # template's own largest extent of its finger-chain contacts (metres; the template is in the hand frame, scale 1)
++        P = tmpl_sample["hand_cpn_c"].reshape(-1, len(names), 6)[0, :, :3][chm]
++        Pc = P - P.mean(0); S = float((Pc @ torch.linalg.svd(Pc, full_matrices=False)[2][0]).max() - (Pc @ torch.linalg.svd(Pc, full_matrices=False)[2][0]).min()) if len(P) > 1 else 0.05
++        w = torch.ones(len(names), device=self.device); w[torch.tensor(nonleaf, device=self.device)] = float(self.st.get("root_w", 1.0))
++        return dict(a=a, t=t, c=c, chm=chm, S=max(S, 1e-3), w=w)
++
++    def _struct_terms(self, h_cpn_o, obj_scale, rot_w2so, trans_w2so, G):
++        p = torch.einsum("bij,bhnj->bhni", rot_w2so, h_cpn_o[..., :3] * obj_scale) + trans_w2so.view(-1, 1, 1, 3)
++        n = torch.einsum("bij,bhnj->bhni", rot_w2so, h_cpn_o[..., 3:])
++        tau = float(self.st.get("temp", 0.003)); chm = G["chm"]
++        ax = ((p - G["c"]) * G["a"]).sum(-1)[..., chm]
++        span = tau * (torch.logsumexp(ax / tau, -1) + torch.logsumexp(-ax / tau, -1))
++        m = (torch.cross(p - G["c"], -n, dim=-1) * G["t"]).sum(-1)[..., chm]
++        Mp = tau * torch.logsumexp(torch.relu(m) / tau, -1); Mn = tau * torch.logsumexp(torch.relu(-m) / tau, -1)
++        cpl = -tau * torch.logsumexp(-torch.stack([Mp, Mn], -1) / tau, -1)
++        S = G["S"]
++        e = float(self.st.get("w_span", 0)) * torch.relu(float(self.st.get("span_frac", 0.9)) * S - span).pow(2) / S ** 2 \
++            + float(self.st.get("w_couple", 0)) * torch.relu(float(self.st.get("couple_frac", 0.5)) * S / 2 - cpl).pow(2) / S ** 2
++        return e, span, cpl
+ 
+     def forward(self, tmpl_sample: dict, obj_sample: dict):
+         opt_q = torch_matrix_to_quaternion(obj_sample["rot_o2c_init"])
+@@ -215,6 +275,9 @@ class HandObjMatcher:
+         b, h = opt_t.shape[:-1]
+         obj_scale = obj_sample["obj_scale"].view(b, 1, 1, 3)
+         h_cpn_c = tmpl_sample["hand_cpn_c"]
++        if self.st is not None:
++            G = self._struct_setup(tmpl_sample, obj_sample)
++            rot_w2so_ = torch_quaternion_to_matrix(obj_sample["pose_w2so"][..., 3:]).view(b, 3, 3); trans_w2so_ = obj_sample["pose_w2so"][..., :3]
+ 
+         for i in range(self.cfg.opt_step):
+             optimizer.zero_grad()
+@@ -225,7 +288,11 @@ class HandObjMatcher:
+             o_cp_o, o_cn_o = self.coll_env.query_point(h_cpn_o[..., :3])
+             loss_dist = ((obj_scale * (o_cp_o - h_cpn_o[..., :3])) ** 2).sum(dim=-1)
+             loss_normal = ((o_cn_o - h_cpn_o[..., 3:]) ** 2).sum(dim=-1)  # [b,h,n]
+-            loss = (1000 * loss_dist + loss_normal).mean(dim=-1).mean(dim=-1).sum()
++            if self.st is not None:
++                e_st, span_st, cpl_st = self._struct_terms(h_cpn_o, obj_scale, rot_w2so_, trans_w2so_, G)
++                loss = (1000 * loss_dist * G["w"] + loss_normal).mean(dim=-1).mean(dim=-1).sum() + e_st.mean(dim=-1).sum()
++            else:
++                loss = (1000 * loss_dist + loss_normal).mean(dim=-1).mean(dim=-1).sum()
+             if i == self.cfg.opt_step - 1:
+                 break
+ 
+@@ -271,6 +338,10 @@ class HandObjMatcher:
+             "ext_center": obj_sample["ext_center"].repeat_interleave(h, dim=0),
+             "ext_wrench": obj_sample["ext_wrench"].repeat_interleave(h, dim=0),
+         }
++        if self.st is not None:
++            ret_dict["st_span"] = span_st.detach().reshape(b * h); ret_dict["st_couple"] = cpl_st.detach().reshape(b * h)
++            logging.info(f"init structure: template extent S {G['S']:.4f} m | before filters: span mean {span_st.mean().item():.4f} m, "
++                         f"couple mean {cpl_st.mean().item():.4f} m")
+         return ret_dict
+ 
+ 
+@@ -285,8 +356,13 @@ def operate_init(cfg):
+ 
+     obj_loader = get_object_dataloader(op_cfg.object, cfg.n_worker)
+     coll_env = WarpCollisionEnv(op_cfg.device)
+-    ho_matcher = HandObjMatcher(op_cfg.matcher, op_cfg.device, coll_env)
++    ho_matcher = HandObjMatcher(op_cfg.matcher, op_cfg.device, coll_env, xml_path=cfg.hand.xml_path)
+     init_filter = InitFilter(op_cfg.filter, op_cfg.device, coll_env)
++    js_cfg = op_cfg.matcher.get("joint_struct", None)
++    js_refiner = None
++    if js_cfg is not None and js_cfg.get("enable", False):
++        from dexonomy.op.init_struct import StructJointRefiner
++        js_refiner = StructJointRefiner(js_cfg, cfg.hand.xml_path, cfg.hand_skt_path, coll_env, op_cfg.device)
+ 
+     try:
+         tmpl_loader = HandTemplateLoader(
+@@ -335,6 +411,8 @@ def operate_init(cfg):
+                 )
+                 ret_dict = ho_matcher.forward(tmpl_sample, obj_sample)
+                 ret_dict = init_filter.forward(ret_dict)
++                if js_refiner is not None:     # Exp W: structure terms with free finger joints, on the kept candidates
++                    ret_dict = js_refiner.refine(ret_dict, tmpl_sample, obj_sample["scene_cfg"][0]["task"])
+ 
+                 n_valid = ret_dict["grasp_pose"].shape[0]
+                 logging.info(f"Get {n_valid} valid")
