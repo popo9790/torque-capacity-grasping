@@ -1,6 +1,7 @@
-# Torque-Capacity Optimization for Reaction-Torque-Resistant Dexterous Grasping
+# Torque-Aware Grasp Refinement: Grasps that Resist Tool Torque
 
-Codebase for **NTU CSIE 115-1 Robot Perception and Learning (Final Project)**.
+**Sheng-You Chien, I-Hsuan Chu, Chia-Heng Hsu, Kuan-Ting Wu**  
+National Taiwan University · Group 19 · **115-1 Robot Perception and Learning (Final Project)**
 
 Motorized handheld tools (e.g., power drills, stick blenders) exert reaction torque on the grasping hand once activated. Existing static grasp generators do not account for this self-induced disturbance. We formulate a hand-agnostic **mechanical torque-capacity linear program (LP)**, optimize grasps with its **envelope-theorem dual gradient + prospective link recruitment (`rec`)**, and evaluate across **five dexterous/human hands** (Shadow, Allegro, LEAP, Dex3-1, MANO) under **Protocol B** (consistent LP-computed squeeze pose for both torque ramps and 6-direction grip-stability pushes).
 
