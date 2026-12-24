@@ -5,7 +5,7 @@
 # DGA (existing official-refined drill sets grasps/c/{orig,all}_offref.npz, DGA original / all energy terms) re-tested
 # with the current protocol. Tests: gravity-ramp static screen -> uniform-squeeze torque +-x, 6-direction push.
 # Waits for Exp G (needs grasps/dtq/twc_selected.txt). Outputs grasps/dtqd/<arm>_*, res_dtqd/<arm>_h_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqd; RES=$R/res_dtqd
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqd; RES=$R/res_dtqd
 log() { echo "$(date +%H:%M) $*" >> $L/run_expH.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 AX="--axis 0.075 -0.996 0.041 --center -0.007 0.002 0.023"

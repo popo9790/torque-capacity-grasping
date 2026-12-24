@@ -28,7 +28,7 @@
 #   - wrapU (wrap only, calibrated weights) on all five hands: wrap-only vs base, and vs v2;
 #   - spanU / wsU (span with --span_sat soft, weights re-calibrated by the same rule) on Shadow and MANO only: the full 2x2 there.
 #   Hypotheses unchanged (primary: spanU vs wrapU frontier shift, now on Shadow and MANO).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expU.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

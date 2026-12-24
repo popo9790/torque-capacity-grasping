@@ -1,7 +1,7 @@
 #!/bin/bash
 # After regen.sh: (1) wrap arm of the guidance experiment, (2) the grasp-selection test on the full new pool.
 source ~/miniconda3/etc/profile.d/conda.sh
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_after_regen.out; }
 until grep -q "regen done" $L/regen.out 2>/dev/null; do sleep 60; done
 conda activate rpl_isaaclab; cd $R

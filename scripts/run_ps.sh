@@ -2,7 +2,7 @@
 # New protocol: policy takes over when the stable-grasp flag fires (static grip before) + contact-drop fix. Retrain B5-B8.
 # Full observation first (Fig. 8), then proprio (Fig. 9). Results: res_rl/ps_<variant>.npz, res_rl/ps_prop_<variant>.npz
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_ps.out; }
 log "waiting for run_fix"
 until grep -q "fix pipeline done" $L/run_fix.out; do sleep 120; done

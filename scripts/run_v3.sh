@@ -2,7 +2,7 @@
 # Grasp-selection test on a NEW DGA pool: probe contacts -> metrics -> sets (top / random / held / top_held)
 # -> evaluate B2 (static grip) and the single-gear-change MLP (zero-shot; trained on the 68 baseline grasps).
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_v3.out; }
 log "waiting for the pool and the flag run"
 until grep -q "gen done" $L/gen_v3.out 2>/dev/null && grep -q "flag pipeline done" $L/run_flag.out; do sleep 120; done

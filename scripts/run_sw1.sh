@@ -3,7 +3,7 @@
 # 2 s after motor onset); training draws a start level and ONE switch (0.6–3.4 s later), torque 0–3 N·m.
 # Policy takes over at the stable-grasp flag; environments do not collide with each other. Evaluate model_best.pt.
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_sw1.out; }
 log "start"
 cd $B/IsaacLab

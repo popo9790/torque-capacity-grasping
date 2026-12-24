@@ -2,7 +2,7 @@
 # Scale-up of the torque-term crossover on the ribbed grip: tqp / tqn seeds 16-63 (3072 more each, 4096 in total).
 # Lane S: sampling. Lanes P / N: per 512-batch refine -> official -> static screen (IsaacLab runs serialised by a lock).
 # Then: held grasps (seeds 0-63) -> actuation-aware capacity + torque-resisting squeeze targets -> crossover tests.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/tq; LOCK=$L/isaaclab.lock
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/tq; LOCK=$L/isaaclab.lock
 log() { echo "$(date +%H:%M) $*" >> $L/run_tq_big.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R
 M=assets/cylinder/grip_r20_h120.obj; C=ckpts/DexGraspNet.pth

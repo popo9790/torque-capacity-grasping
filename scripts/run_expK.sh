@@ -11,7 +11,7 @@
 #    (2) struct > base (paired by source grasp; and at equal S_min).
 #  contact tolerance 1.5 mm. (15:20: refinement chunked to 256 grasps after a GPU out-of-memory; design unchanged)
 #   Outputs grasps/al/, res_al/<arm>_k_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/al; RES=$R/res_al
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/al; RES=$R/res_al
 log() { echo "$(date +%H:%M) $*" >> $L/run_expK.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

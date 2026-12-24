@@ -7,7 +7,7 @@
 #  grasps: Shadow = Exp I raw Dexonomy grasps (fc, seeds 121/122; base arm = fcbase, torque iv2), Allegro = Exp K (seeds
 #  141/142; base, torque kv2), LEAP = Exp L (seeds 151/152; base, torque l). Same tests (static screen, uniform-squeeze torque
 #  +-x with squeeze directions v2, 6-direction push). Hypothesis: v2 > base (paired by source grasp; and at equal S_min).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expN.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

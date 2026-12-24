@@ -1,7 +1,7 @@
 #!/bin/bash
 # Is the drill too heavy? Same official-geometry grasps, drill mass 0.1 / 0.3 / 0.6 kg (0.895 kg = res_offref),
 # normal test with weight, delta 0, both directions. DGA original + all terms (chunks 0-1, 256 grasps) and Dexonomy handle.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/c
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/c
 until grep -q "offref done" $L/run_offref.out 2>/dev/null || ! pgrep -f run_offref.sh >/dev/null; do sleep 30; done
 log() { echo "$(date +%H:%M) $*" >> $L/run_mass.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab; mkdir -p $R/res_mass; cd $B/IsaacLab

@@ -1,7 +1,7 @@
 #!/bin/bash
 # After the contact-drop fix (gpu_collision_stack_size 2**27): grasp capacity test, then retrain the full-obs Oracle.
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_fix.out; }
 log "start"
 cd $B/IsaacLab

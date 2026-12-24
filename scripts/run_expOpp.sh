@@ -2,7 +2,7 @@
 # Step 1: thumb opposition inside the refinement on the evaluation (official) hand geometry (refine_official.py --w_opp 1).
 # Same Dexonomy grasps as Exp A (grip, seeds 31-32) and Exp B (drill, seeds 41-42); the w_opp = 0 versions are already
 # tested (paired comparison). Protocol unchanged: gravity ramp, slow torque ramp (no squeeze / uniform squeeze), 6-dir push.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expOpp.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 "$@" > $L/expOpp_test.log 2>&1 ) || log "FAIL $*"; }

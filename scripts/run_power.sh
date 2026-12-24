@@ -4,7 +4,7 @@
 #   power: --w_palm 20 --w_rl 20   power_wrap: --w_palm 20 --w_rl 20 --w_wrap 0.15 --w_cnt 0.01
 # -> geometric filter (handle, >= 15 contacts, < 15 mm) -> official hand -> weightless 5 Nm ramps (+x, -x), weight +x ramp,
 #    contact probe (archetype features).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_power.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate dga; cd $R; mkdir -p grasps/p
 M=assets/ycb/035_power_drill/google_16k/textured.obj; C=ckpts/DexGraspNet.pth; BASE="--handle --opt --w_web 10 --w_opp 3 --w_attract 0.5"

@@ -5,7 +5,7 @@
 #   A: thumb joints 1.5 N m, fingers unchanged (0.6)   B: all joints 1.5 N m (overall strength control)
 # Prediction if the hypothesis holds: the opposition effect (opp t value, Q ~ opp + S_min + arm) turns positive under A;
 # under B it need not. Also: per-link contact forces under the default and under A (--log_forces, +x).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
 log() { echo "$(date +%H:%M) $*" >> $L/run_expP.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

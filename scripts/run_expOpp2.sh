@@ -2,7 +2,7 @@
 # Step 1 (re-run with gpu_collision_stack_size 2**30; 2**28 dropped contacts in the large test batches):
 # thumb opposition in the official-hand refinement (--w_opp 1) vs the same grasps without it (w0), both tested now.
 # Grip: Exp A grasps (fc/tqb seeds 31-32); drill: Exp B grasps (fc/tqb seeds 41-42). Outputs *_v2 (w0) / *_opp_v2 (w1).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expOpp2.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 "$@" > $L/expOpp2_test.log 2>&1 ) || log "FAIL $*"

@@ -6,7 +6,7 @@
 # Both the torque test and the grip stability (six pushes, 100 N over 6 s) use this squeeze. Exp Z / AA test sets,
 # arms base (standard refinement), cap (Exp Z capacity term), rec (Exp AA objective); Shadow, Allegro, LEAP, Dex3-1, MANO
 # (Allegro added back by the user before the run). Protocol-C solver, torque 2 copies, pushes 1 copy. Output res_sqb/. Analysis tools/sqb_analysis.py.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z; O=$R/res_sqb
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z; O=$R/res_sqb
 log() { echo "$(date +%H:%M) $*" >> $L/run_sqb.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; mkdir -p $O $G/sqb
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 --squeeze_dirs v2 "$@" > $L/sqb_test.log 2>&1 ) || log "FAIL $*"

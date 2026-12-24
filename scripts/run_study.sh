@@ -4,7 +4,7 @@
 #   w_pos           : with the drill's weight, +x ramp, re-referenced at motor onset
 #   probe           : contacts while the static grip holds the drill (weightless), for grasp features
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; mkdir -p $R/res_study
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; mkdir -p $R/res_study
 log() { echo "$(date +%H:%M) $*" >> $L/run_study.out; }
 cd $B/IsaacLab
 EV="--scripted zero --hand official --obs_mode proprio --policy_start stable --ramp 3.0 --profiles 4 --filter_env_collisions --reref_at_motor"

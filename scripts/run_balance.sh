@@ -1,7 +1,7 @@
 #!/bin/bash
 # Contact-force balance on DGA (all terms, refined), chunk 0 (128 grasps): does closing the gaps (snap) and a balanced
 # squeeze target reduce the drops before the torque? Free weightless test and the normal test with weight, delta 0.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/c
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/c
 log() { echo "$(date +%H:%M) $*" >> $L/run_balance.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab; mkdir -p $R/res_bal; cd $B/IsaacLab
 run() { ./isaaclab.sh -p $R/tools/torque_test.py --hold_drill --delta 0.0 --out $R/res_bal/$1.npz "${@:2}" > $L/bal_test.log 2>&1 || log "FAIL $1"; }

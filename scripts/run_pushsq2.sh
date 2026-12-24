@@ -3,7 +3,7 @@
 # --delta 0.05 --k_scale 0.05; before: robot hands pushed without squeeze, MANO with it) and a higher ceiling (100 N over
 # 6 s, before 40 N over 4 s). Six world directions, protocol-C solver, 1 copy. Exp AA base / rec arms first, then the Exp Z
 # cap arms. Output res_z/<arm>_<hand>_SQ_force_<dir>.npz (the old res_z/<arm>_<hand>_C_force_* are kept).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z
 log() { echo "$(date +%H:%M) $*" >> $L/run_pushsq.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 --squeeze_dirs v2 "$@" > $L/pushsq_test.log 2>&1 ) || log "FAIL $*"

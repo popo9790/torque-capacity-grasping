@@ -5,7 +5,7 @@
 # epochs (250 vs 25); yields are compared per initialisation. Pipeline: templates 2 + 3 -> official hand + refine -> static
 # screen (gravity ramp) -> held: uniform squeeze torque +-x, 6-direction push. Also the official-geometry rule scores
 # (tools/select_torque_grasps.py) on every arm, for the agreement check. Collision stack 2**30 (checked per run).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
 log() { echo "$(date +%H:%M) $*" >> $L/run_expD.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 SIMOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

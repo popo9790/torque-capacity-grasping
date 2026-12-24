@@ -7,7 +7,7 @@
 # Grasps without an LP solution keep the grasp pose as target. Exp Z / AA test sets, Shadow and Allegro, base and rec arms.
 # Torque +-x at protocol C (as Exp Z / AA, uniform-squeeze results in res_z). Pushes unchanged (robot hands push without
 # squeeze). Analysis: tools/squeeze_analysis.py.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z; O=$R/res_sq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z; O=$R/res_sq
 log() { echo "$(date +%H:%M) $*" >> $L/run_squeeze.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; mkdir -p $O $G/sq
 C="--solver_iters 128 --copies 2"; TQ="--k_scale 0.05 --tau_max 6 --t_ramp 12"

@@ -19,7 +19,7 @@
 #   H5 rec vs cap (the Exp Z capacity arm) at equal S_min: same test. Prediction: yes where M holds and H4 holds.
 #   Consistency: observed H4 effect vs slope (Exp Z base arm, Q on capacity at equal S_min) x capacity shift.
 #   Secondary: held share after the screen (rec vs base), raw Q, S_min.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z
 log() { echo "$(date +%H:%M) $*" >> $L/run_expAA.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 C="--solver_iters 128 --copies 2"; TQ="--delta 0.05 --k_scale 0.05 --tau_max 6 --t_ramp 12"

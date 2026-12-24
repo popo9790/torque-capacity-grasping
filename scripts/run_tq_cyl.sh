@@ -3,7 +3,7 @@
 #   orig (--opt) | tqp (+x torque term, w 10) | tqn (-x torque term, w 10)
 # -> refine (DGA hand) -> official hand -> refine on the official geometry (+ tendon)
 # -> static screen (gravity ramp, delta 0) -> held grasps: 6-direction push test + slow torque ramp, both directions.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/tq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/tq
 log() { echo "$(date +%H:%M) $*" >> $L/run_tq_cyl.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R; mkdir -p $G res_tq
 M=assets/cylinder/grip_r20_h120.obj; C=ckpts/DexGraspNet.pth

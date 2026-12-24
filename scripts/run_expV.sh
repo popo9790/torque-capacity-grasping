@@ -17,7 +17,7 @@
 # Primary (per hand, then pooled over hands with hand fixed effects): hfV vs fc at equal S_min -- regression
 #   Q ~ arm + S_min + S_min^2 over tested grasps AND 1-to-1 matching |dS| <= 1 N; "torque-specific" only if both are positive
 #   and the regression is significant. Secondary: raw Q of tested grasps, S_min, usable grasps per initialisation.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy
 log() { echo "$(date +%H:%M) $*" >> $L/run_expV.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 log "waiting for Exp U2"; while pgrep -f "^/bin/bash scripts/run_expU2.sh" > /dev/null; do sleep 60; done

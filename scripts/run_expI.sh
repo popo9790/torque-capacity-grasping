@@ -8,7 +8,7 @@
 # Then Experiment M (mechanism): per-body contact forces (--log_forces) during the +x torque ramp for the Exp D grip
 # grasps (seeds 81/82, 8 arms) and the Exp C drill grasps (seeds 61/62): which links carry the normal force in grasps
 # with / without the structure. Waits for Exp H. Outputs grasps/dtq/<arm>_i_*, res_dtq/<arm>_i_*, res_*/<arm>_m_forces.npz.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
 log() { echo "$(date +%H:%M) $*" >> $L/run_expI.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

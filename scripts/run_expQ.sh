@@ -9,7 +9,7 @@
 #  tests: standard (gravity-ramp static screen; held: uniform-squeeze torque +-x, squeeze v2; 6-direction push).
 #  hypotheses: (1) the hand-agnostic descriptors / HF score / HF2 predict Q (HF2+ and HF4 need >= 3 other chains, impossible
 #    on a 3-finger hand: not testable); (2) v2 objective > base (paired by source grasp, and at equal S_min).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/d3; RES=$R/res_d3
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/d3; RES=$R/res_d3
 log() { echo "$(date +%H:%M) $*" >> $L/run_expQ.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

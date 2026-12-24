@@ -16,7 +16,7 @@
 #   torque_test.py's default 0.3 rad squeeze (stiff hand) was used instead of the pre-registered no-squeeze push (Exp T used
 #   --delta 0.0). Found from the data (Shadow wrapU: most S_min = 0 while Q ~ 2.4). The bad Exp U push files are moved to
 #   res_*/bad_delta03/ and re-run here first with --delta 0.0; MANO pushes (explicit --delta 0.05) were correct.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expU2.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 log "waiting for Exp U"; while pgrep -f "^/bin/bash scripts/run_expU.sh" > /dev/null; do sleep 60; done

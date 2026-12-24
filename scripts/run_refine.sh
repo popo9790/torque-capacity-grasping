@@ -1,7 +1,7 @@
 #!/bin/bash
 # Option A: DGA samples (9 arms x 512, unfiltered) -> physical refinement (no task terms) -> clean torque test with the
 # drill held while the fingers close (released at 1.0 s), torque ramp 0->5 Nm from 1.5 s.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_refine.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R; mkdir -p res_ref
 ARMS="orig handle palm rl thumb all no_palm no_rl no_thumb"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Clean protocol (no filtering, static grip, one squeeze parameter). Lane A: sample the missing arms. Lane B: test arms
 # as soon as their 8 batches (seeds 4-11, 64 grasps each = 512) exist.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_clean.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R; mkdir -p grasps/c res_clean
 M=assets/ycb/035_power_drill/google_16k/textured.obj; C=ckpts/DexGraspNet.pth

@@ -15,7 +15,7 @@
 #   gravity-ramp static screen -> held grasps: uniform-squeeze torque +-x and 6-direction push.)
 #  (19:35: squeeze closing directions v2 -- see rl/common.py; the first torque runs with v1 kept as *_v1.npz)
 #  hypotheses as Exp K: hand-agnostic rules HF2 / HF2+ / HF4 / HF score predict Q; struct > base.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/lp; RES=$R/res_lp
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/lp; RES=$R/res_lp
 log() { echo "$(date +%H:%M) $*" >> $L/run_expL.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

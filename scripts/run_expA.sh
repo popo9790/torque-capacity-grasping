@@ -4,7 +4,7 @@
 # arms: fc (zero wrench) | wt (weight) | tqp (weight + 0.5 N m about +x) | tqn (weight + 0.5 N m about -x)
 # templates 2_Small_Diameter + 3_Medium_Wrap, epoch 25 -> official hand + refine (+ tendon) -> squeeze target scaled
 # from Dexonomy kp=5 to K=20 -> IsaacLab: static screen; held: torque (delta 0 / own squeeze K20 / uniform K20), 6-dir push.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq
 log() { echo "$(date +%H:%M) $*" >> $L/run_expA.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl; mkdir -p $G $R/res_dtq
 declare -A CFG=( [fc_s31]=scene_cfg [fc_s32]=scene_cfg [tqb_s31]=scene_cfg_tqb [tqb_s32]=scene_cfg_tqb [fcopp_s31]=scene_cfg_fcopp [fcopp_s32]=scene_cfg_fcopp [tqbopp_s31]=scene_cfg_tqbopp [tqbopp_s32]=scene_cfg_tqbopp [wt_s13]=scene_cfg_wt [fc]=scene_cfg [wt]=scene_cfg_wt [tqp]=scene_cfg_tqp [tqn]=scene_cfg_tqn )

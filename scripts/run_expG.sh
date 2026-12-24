@@ -8,7 +8,7 @@
 #  B. final, fresh seeds 101/102: fc (templates 2+3, 25 epochs) vs tws (selected templates, ~2400 inits in total);
 #     tests: uniform-squeeze torque +-x and 6-direction push (S_min). Also validates the refined hand-agnostic rule
 #     HF2+ = opp >= 120 & prox_opp <= 0.45 & leaf_rest <= 0.4 & n_rest >= 3 (tools/handfree_features.py) on all Exp G grasps.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
 log() { echo "$(date +%H:%M) $*" >> $L/run_expG.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 SIMOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

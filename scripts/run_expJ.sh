@@ -5,7 +5,7 @@
 #  hand-agnostic rule HF2 (drill handle axis) -> 24 candidates (farthest point) -> screening on the drill handle, seed 115,
 #  3 epochs each, keep >= 10 held and mean Q >= 1.3 (else top 3) -> final fresh seeds 131/132: fc vs twsd.
 # Waits for Exp I/M. Outputs grasps/dtqd/<arm>_*, res_dtqd/<arm>_j_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqd; RES=$R/res_dtqd
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqd; RES=$R/res_dtqd
 log() { echo "$(date +%H:%M) $*" >> $L/run_expJ.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 AX="--axis 0.075 -0.996 0.041 --center -0.007 0.002 0.023"

@@ -3,7 +3,7 @@
 # iterations (16 -> 64 -> 128: median 0.36 -> 1.50 -> 2.28) and with link inertia (x10: 2.58). Same check on every hand,
 # 64 random held grasps each (seed 0; Shadow Exp D fc_s81, Allegro K base_s141, LEAP L base_s151, Dex3-1 Q base_s191, MANO seed-99
 # test grasps), +x torque, squeeze v2 delta 0.05, 2 copies: conditions it16 (default), it64, it128, in10 (inertia x10, 16 its).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_conv.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab; cd $B/IsaacLab
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

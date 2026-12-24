@@ -1,7 +1,7 @@
 #!/bin/bash
 # Dexonomy on cylinder handles: ribbed rubber grip (ribs 1 mm, friction 1.3/1.1) and smooth cylinder.
 # Power-grasp templates 1/2/3 -> official hand -> refine on the official geometry (+ tendon) -> IsaacLab hold test.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/cyl
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/cyl
 log() { echo "$(date +%H:%M) $*" >> $L/run_dexo_cyl.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 conda activate dexonomy; cd $X

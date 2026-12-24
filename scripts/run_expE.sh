@@ -5,7 +5,7 @@
 # 2x2: load-aware (tqb) x four-condition structure rule in Dexonomy, grip seeds 81/82 (paired with Exp D); rule arms 250
 # epochs, others 25. Pipeline as Exp D (official refine is now a ~1 mm touch-up). Generation runs first; the IsaacLab tests
 # wait for Exp D to finish. Outputs grasps/dtqo/, res_dtqo/<arm>_e_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqo; RES=$R/res_dtqo
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtqo; RES=$R/res_dtqo
 mkdir -p $G $RES; log() { echo "$(date +%H:%M) $*" >> $L/run_expE.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 SIMOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

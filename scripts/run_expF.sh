@@ -5,7 +5,7 @@
 # arms: fc (templates 2+3, 25 epochs) | fcst (templates 2+3 + rule, 250 epochs) | tw (8 mined templates x 6 epochs = ~2400
 # inits, like fc) | twst (mined + rule). Menagerie hand, fresh grip seeds 91/92 (templates mined from seeds 81/82).
 # Pipeline and tests as Exp D. Outputs grasps/dtq/<arm>_*, res_dtq/<arm>_f_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/dtq; RES=$R/res_dtq
 log() { echo "$(date +%H:%M) $*" >> $L/run_expF.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 SIMOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

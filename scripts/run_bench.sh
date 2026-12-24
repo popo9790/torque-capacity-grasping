@@ -1,6 +1,6 @@
 #!/bin/bash
 # Torque bench (drill on a revolute joint about the chuck axis, weightless): pure torque tolerance, both directions.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_bench.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab; mkdir -p $R/res_bench; cd $B/IsaacLab
 run() { ./isaaclab.sh -p $R/tools/torque_test.py --grasps $1 --bench --out $R/res_bench/$2.npz "${@:3}" > $L/bench_test.log 2>&1 || log "FAIL $2"; }

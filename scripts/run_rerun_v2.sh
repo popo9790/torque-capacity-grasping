@@ -3,7 +3,7 @@
 # Allegro thumb_joint_1 close in -; LEAP th_axl excluded) on the held sets of the experiments behind the candidate claims.
 # Static screens and 6-direction pushes use no squeeze and are reused. Outputs res_<dir>/<arm>_<sfx>v2_unisq_torque_{pos,neg}.npz.
 # Order: Allegro (Exp K), then Shadow Exp D, I (fc arms), G, then drill Exp H. Waits for Exp L.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_rerun_v2.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

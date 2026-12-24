@@ -1,7 +1,7 @@
 #!/bin/bash
 # Grasp study step 4: (1) ramp to 5 Nm both directions for all grasps; (2) finger ablation on balanced >=4-finger grasps.
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_study2.out; }
 cd $B/IsaacLab
 EV="--scripted zero --hand official --obs_mode proprio --policy_start stable --ramp 5.0 --profiles 4 --filter_env_collisions --reref_at_motor --weightless"

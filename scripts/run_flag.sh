@@ -2,7 +2,7 @@
 # Motor-on flag experiment: same as run_sw1.sh (single gear change, hand sensing only) but the policy also observes
 # whether the motor is on (0/1). MLP only. Evaluate model_best.pt with action logging.
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_flag.out; }
 log "start"
 cd $B/IsaacLab

@@ -13,7 +13,7 @@
 #   H2  selection: top third by capacity vs the other two thirds at equal S_min -- regression (indicator + S_min + S_min^2 +
 #       template FE) positive with t > 2 AND 1-to-1 matching (|dS| <= 1 N) positive.
 #   H3  raw Q of the top third > that of all tested grasps.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy
 log() { echo "$(date +%H:%M) $*" >> $L/run_expX.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

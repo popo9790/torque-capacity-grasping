@@ -4,7 +4,7 @@
 # arms. Per-link contact force logged during the torque ramp (tools/torque_test.py --log_forces, protocol C solver, 1 copy,
 # both torque directions); LP per-link forces of the same grasps (tools/torque_capacity_hf.py, tol 1.5 mm = the capacity
 # used in Exp Z). Analysis: tools/capforce_analysis.py.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z; O=$R/res_capforce
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z; O=$R/res_capforce
 log() { echo "$(date +%H:%M) $*" >> $L/run_capforce2.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; mkdir -p $O
 TQ="--solver_iters 128 --copies 1 --delta 0.05 --k_scale 0.05 --tau_max 6 --t_ramp 12 --log_forces"

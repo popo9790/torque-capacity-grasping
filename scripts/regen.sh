@@ -2,7 +2,7 @@
 # Re-run the DGA batches that failed (GPU out of memory when several samplers ran at once), one at a time, then
 # finish the guidance experiment (wrap arm) and the grasp-selection test.
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate dga
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; cd $R
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; cd $R
 M=assets/ycb/035_power_drill/google_16k/textured.obj; C=ckpts/DexGraspNet.pth
 log() { echo "$(date +%H:%M) $*" >> $L/regen.out; }
 for seed in 4 5 6 7; do out=g/wrap_s$seed

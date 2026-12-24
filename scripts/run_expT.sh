@@ -19,7 +19,7 @@
 #   Hypotheses: the conclusions of A8.23 / A8.24 / A8.26 / A8.27 keep their direction (rule arms > plain at equal S_min; v2 >
 #   base paired; descriptor signs). Any reversal is reported as such.
 # Step 3: pushes at C for the Exp T sets, only if step 0 says so.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expT.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

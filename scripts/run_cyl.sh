@@ -1,7 +1,7 @@
 #!/bin/bash
 # Original DGA grasps on a plain cylinder handle: merge -> refine (DGA hand) -> official hand -> refine on the official
 # geometry (+ tendon) -> IsaacLab hold test (with weight / weightless, delta 0 and 0.1, both directions).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/cyl
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/cyl
 until grep -q "cyl sample done" $L/cyl_sample.out 2>/dev/null; do sleep 20; done
 log() { echo "$(date +%H:%M) $*" >> $L/run_cyl.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; cd $R

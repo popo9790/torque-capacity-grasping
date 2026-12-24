@@ -6,7 +6,7 @@
 # start pressed in. Condition D: delta 0.15 (same K 20, torque limit 0.6 unchanged), same held grasps (base, seeds 151/152),
 # plus contact forces. Prediction: much larger grip force and Q; if then the structure effects match Shadow / Allegro, the
 # LEAP exception was a protocol artefact (squeeze angle vs squeeze force).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
 log() { echo "$(date +%H:%M) $*" >> $L/run_expP.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

@@ -10,7 +10,7 @@
 # Refinement of the same grasps: base, and v2 structure objective (--w_struct 10 --struct_v 2; Exp N weight rule on seed 99:
 #   largest of 0.3/1/3/10 with <= 2 % penetrating > 1 mm and median motion <= base + 3 mm; base 1.1 mm, w10 3.7 mm (w3 5.9 mm
 #   fails: the rule is not monotone here, it is applied as written)).
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/mn
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy; G=$R/grasps/mn
 log() { echo "$(date +%H:%M) $*" >> $L/run_expS.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 for s in 201 202; do export DEXO_SEED=$s; exps=""; conda activate dexonomy; cd $X

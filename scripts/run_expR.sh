@@ -9,7 +9,7 @@
 # Data: Shadow Exp D (8 arms, s81/82), Shadow Exp E (same-hand generator, 8 arms), Allegro K base, LEAP L base, Dex3-1 Q base.
 # Hypotheses: under R the pre-registered HF score and the descriptors (prox, prox_rest, opp, span) predict Q with the same signs
 # on every data set, including Exp E, LEAP and Dex3-1.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_expR.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

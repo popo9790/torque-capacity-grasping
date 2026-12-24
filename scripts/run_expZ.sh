@@ -15,7 +15,7 @@
 #   H2 base arm: top third vs the rest at equal S_min: regression t > 2 AND matching positive.
 #   H3 cap vs base at equal S_min: regression t > 2 AND matching positive.
 #   Prediction (grip results): Shadow, Allegro, LEAP, MANO yes; Dex3-1 uncertain.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy
 log() { echo "$(date +%H:%M) $*" >> $L/run_expZ.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ=""    # the drill: torque_test.py's default object

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Balance step: power_wrap + thumb-opposition term (--w_thumb 20), seeds 4-11, same filter and tests as run_power.sh
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_thumb.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate dga; cd $R
 M=assets/ycb/035_power_drill/google_16k/textured.obj; C=ckpts/DexGraspNet.pth

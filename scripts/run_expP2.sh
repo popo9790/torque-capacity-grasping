@@ -6,7 +6,7 @@
 # fingers sideways. Condition C: those joints at stiffness 400 (others unchanged), same held grasps (base, seeds 151/152).
 # Prediction: Q rises and translation failures drop; if structure then matters as on Shadow / Allegro, the opposition /
 # proximal-contact effects turn positive / negative respectively.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/lp; RES=$R/res_lp
 log() { echo "$(date +%H:%M) $*" >> $L/run_expP.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

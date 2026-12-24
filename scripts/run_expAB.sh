@@ -3,7 +3,7 @@
 # rec test set (grasps/z/raw_<hand>.npz rows held_src_idx[test_idx]) refined again with the Exp AA setting but 1600 steps
 # ("r16"); NO static screen (every grasp tested; a drop counts as Q = 0). Tested with protocol B (A8.47: torque test and grip
 # stability under each grasp's capacity-LP squeeze pose, fallback 10 mm contacts -> none). Five hands. Output res_ab/.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; G=$R/grasps/z; GA=$G/ab; O=$R/res_ab
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; G=$R/grasps/z; GA=$G/ab; O=$R/res_ab
 log() { echo "$(date +%H:%M) $*" >> $L/run_expAB.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; mkdir -p $GA $O
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 --squeeze_dirs v2 "$@" > $L/expAB_test.log 2>&1 ) || log "FAIL $*"

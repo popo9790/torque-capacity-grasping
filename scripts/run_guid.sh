@@ -4,7 +4,7 @@
 #   control  (no new term; = v3 web10_s4..s7)   wrap: --w_wrap 0.3 --w_cnt 0.02   torque: --w_torque 3   both: all three
 # Each arm: inspect -> geometric filter (handle, >= 15 contacts, < 15 mm) -> official hand -> (<= 100 grasps)
 # -> probe contacts + metrics -> B2 and sw1-MLP (zero-shot) under the single-gear-change protocol.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_guid.out; }
 source ~/miniconda3/etc/profile.d/conda.sh
 cd $R; M=assets/ycb/035_power_drill/google_16k/textured.obj; C=ckpts/DexGraspNet.pth; mkdir -p grasps/g

@@ -13,7 +13,7 @@
 # Primary (per hand, then pooled with hand fixed effects + hand-specific quadratic in S_min): cap vs base at equal S_min --
 #   regression Q ~ arm + S_min + S_min^2 positive with t > 2 AND 1-to-1 matching (|dS| <= 1 N) positive.
 # Secondary: paired Q over all generated grasps (0 if dropped); raw Q; S_min; capacity of the tested grasps; yield.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy
 log() { echo "$(date +%H:%M) $*" >> $L/run_expY.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 GRIPOBJ="--object usd:$R/assets/usd/grip_r20_h120/grip_r20_h120.usd --object_friction 1.3 1.1"

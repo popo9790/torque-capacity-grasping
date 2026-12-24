@@ -3,7 +3,7 @@
 # non-distal segment, finger contacts mostly non-distal (<= 50 % distal), ring finger in contact): fresh Dexonomy seeds,
 # grip (51, 52) and drill (61, 62), fc and tqb. Pipeline as before; collision stack 2**30. Tests: uniform squeeze torque +-x,
 # 6-direction push. Outputs res_<dtq|dtqd>/<arm>_c_*.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs; X=$R/third_party/Dexonomy
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs; X=$R/third_party/Dexonomy
 log() { echo "$(date +%H:%M) $*" >> $L/run_expC.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; export MUJOCO_GL=egl
 sim() { ( cd $B/IsaacLab; conda activate rpl_isaaclab; ./isaaclab.sh -p $R/tools/torque_test.py --gravity_ramp 0.3 "$@" > $L/expC_test.log 2>&1 ) || log "FAIL $*"

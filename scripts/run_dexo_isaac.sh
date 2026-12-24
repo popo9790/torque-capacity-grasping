@@ -1,7 +1,7 @@
 #!/bin/bash
 # Dexonomy grasps (converted to the official hand) in the same clean torque test as the refined DGA arms (res_ref):
 # drill held until 1.0 s, torque ramp 0->5 Nm from 1.5 s, both directions, with weight and weightless.
-B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=$B/Robotics_final_project; L=$B/logs
+B=${WORKSPACE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}; R=${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; L=$B/logs
 log() { echo "$(date +%H:%M) $*" >> $L/run_dexo_isaac.out; }
 source ~/miniconda3/etc/profile.d/conda.sh; conda activate rpl_isaaclab; mkdir -p $R/res_dexo; cd $B/IsaacLab
 run() { ./isaaclab.sh -p $R/tools/torque_test.py --grasps $R/grasps/c/$1_off.npz --hold_drill --out $R/res_dexo/$2.npz "${@:3}" > $L/dexo_isaac_test.log 2>&1 || log "FAIL $2"; }
