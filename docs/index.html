@@ -3,431 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Torque-Aware Grasp Refinement — NTU CSIE RPL Group 19</title>
-  <meta name="description" content="Torque-Aware Grasp Refinement: Grasps that Resist Tool Torque. Interactive results and protocol demo by NTU CSIE 115-1 Robot Perception and Learning Group 19." />
+  <title>Torque-Aware Grasp Refinement — NTU Group 19</title>
+  <meta name="description" content="Torque-Aware Grasp Refinement: Grasps that Resist Tool Torque. NTU Robot Perception and Learning Group 19." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ================= HEADER ================= -->
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a href="#drill-x" class="brand" onclick="switchTab('drill-x')">
-        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="24" height="24" rx="2" stroke="#252521" stroke-width="1.5"/>
-          <circle cx="14" cy="14" r="6" stroke="#812f29" stroke-width="2" stroke-dasharray="18 6"/>
-          <path d="M18.5 9.5L21 11.5L17.8 12.2" fill="#812f29"/>
-          <circle cx="14" cy="14" r="2" fill="#526021"/>
-        </svg>
-        <div class="brand-text">
-          <span class="brand-title">TORQUE-GRASP</span>
-          <span class="brand-meta">NTU CSIE · 115-1 RPL · GROUP 19</span>
-        </div>
-      </a>
-      <div class="header-actions">
-        <button id="lang-toggle" class="btn-ghost" type="button">繁中</button>
-        <a class="header-link" href="https://github.com/popo9790/torque-capacity-grasping" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="wordmark">Torque-Aware Grasp Refinement</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#results" data-en="Results" data-zh="主要結果">Results</a>
+        <a href="#generalization" data-en="Generalization" data-zh="跨軸與工具">Generalization</a>
+        <a href="#method" data-en="Method" data-zh="方法">Method</a>
+        <a href="#demos" data-en="Videos" data-zh="模擬影片">Videos</a>
+        <a href="https://github.com/popo9790/torque-capacity-grasping" target="_blank" rel="noopener">GitHub</a>
+        <button id="lang-toggle" class="lang-btn" type="button">繁中</button>
+      </nav>
     </div>
   </header>
 
-  <!-- ================= TABS ================= -->
-  <nav class="tabs" aria-label="Sections">
-    <div class="wrap tabs-inner">
-      <button class="tab-btn active" data-tab="drill-x" type="button">
-        <span class="tab-num">01</span>
-        <span data-en="Drill ±x (A8.48)" data-zh="電鑽 ±x 主結果">Drill ±x (A8.48)</span>
-      </button>
-      <button class="tab-btn" data-tab="unseen-y" type="button">
-        <span class="tab-num">02</span>
-        <span data-en="Unseen ±y &amp; Tools" data-zh="未優化 ±y 與工具">Unseen ±y &amp; Tools</span>
-      </button>
-      <button class="tab-btn" data-tab="mixed-xy" type="button">
-        <span class="tab-num">03</span>
-        <span data-en="Mixed &amp; Rotating x–y" data-zh="混合與旋轉 x–y">Mixed &amp; Rotating x–y</span>
-      </button>
-      <button class="tab-btn" data-tab="method" type="button">
-        <span class="tab-num">04</span>
-        <span data-en="Method &amp; LP" data-zh="方法與線性規劃">Method &amp; LP</span>
-      </button>
-      <button class="tab-btn" data-tab="demos" type="button">
-        <span class="tab-num">05</span>
-        <span data-en="Failure Demos" data-zh="模擬影片與團隊">Failure Demos</span>
-      </button>
-    </div>
-  </nav>
+  <main id="top" class="wrap">
 
-  <!-- ================= MAIN ================= -->
-  <main class="wrap">
-
-    <!-- ==================== TAB 01: DRILL ±x ==================== -->
-    <section id="tab-drill-x" class="panel-view active">
-      <div class="intro-top">
-        <span class="eyebrow" data-en="PROTOCOL B · POWER DRILL CHUCK AXIS (±x) · 5 HANDS" data-zh="測試方式 B · 電鑽夾頭軸 (±x) · 五種靈巧手">PROTOCOL B · POWER DRILL CHUCK AXIS (±x) · 5 HANDS</span>
-        <a class="eyebrow" href="#table-x" data-en="Full table ↓" data-zh="完整數據表 ↓">Full table ↓</a>
-      </div>
-
-      <h1 data-en="Torque-Aware Grasp Refinement: Grasps that Resist Tool Torque" data-zh="抗工具反扭矩的靈巧手握法優化">Torque-Aware Grasp Refinement: Grasps that Resist Tool Torque</h1>
-
-      <p class="lead" data-en="A hand-agnostic torque-capacity refinement step after Dexonomy. On a power drill, at <strong>equal grip stability (S_min)</strong> it raises torque tolerance on <strong>4 of 5 hands (1.08–1.70×, pooled +0.52 N·m, t = 13.7)</strong>; over all grasps the raw mean tolerance rises on <strong>all 5 hands (1.3–2.3×)</strong>." data-zh="在 Dexonomy 之後加入跟手無關的<strong>力學抗扭能力優化（rec）</strong>。在電鑽上，<strong>控制握持穩定度 S_min 相同</strong>後，5 隻手中有 <strong>4 隻顯著更抗扭（1.08–1.70×，合併 +0.52 N·m, t = 13.7）</strong>；未控制穩定度的平均抗扭力則在 <strong>全部 5 隻手都大幅提升（1.3–2.3×）</strong>。">
-        A hand-agnostic torque-capacity refinement step after Dexonomy. On a power drill, at <strong>equal grip stability (S_min)</strong> it raises torque tolerance on <strong>4 of 5 hands (1.08–1.70×, pooled +0.52 N·m, t = 13.7)</strong>; over all grasps the raw mean tolerance rises on <strong>all 5 hands (1.3–2.3×)</strong>.
+    <!-- ================= HERO ================= -->
+    <header class="hero">
+      <h1 data-en="Grasps that resist tool reaction torque" data-zh="能抵抗工具反扭矩的靈巧手握法優化">Grasps that resist tool reaction torque</h1>
+      <p class="hero-lead" data-en="A torque-capacity refinement step after Dexonomy raises torque tolerance at <strong>equal grip stability</strong> on 4 of 5 hands (1.08–1.70×, pooled +0.52 N·m) and raises raw mean tolerance on all 5 hands (1.3–2.3×)." data-zh="在 Dexonomy 之後加入跟手無關的抗扭能力優化，在<strong>相同握持穩定度</strong>下讓 4 / 5 隻手更抗扭（1.08–1.70×，合併 +0.52 N·m），未控穩定度的平均抗扭力則在全部 5 隻手提升 1.3–2.3×。">
+        A torque-capacity refinement step after Dexonomy raises torque tolerance at <strong>equal grip stability</strong> on 4 of 5 hands (1.08–1.70×, pooled +0.52 N·m) and raises raw mean tolerance on all 5 hands (1.3–2.3×).
       </p>
+      <div class="byline">
+        <span class="byline-authors">Sheng-You Chien, I-Hsuan Chu, Chia-Heng Hsu, Kuan-Ting Wu</span>
+        <span class="byline-affil">National Taiwan University, Group 19 — Robot Perception and Learning</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/popo9790/torque-capacity-grasping" target="_blank" rel="noopener" data-en="Browse code on GitHub" data-zh="前往 GitHub 程式碼">Browse code on GitHub</a>
+        <a class="link-secondary" href="#demos" data-en="Watch simulation rollouts" data-zh="觀看模擬影片">Watch simulation rollouts</a>
+      </div>
+    </header>
 
-      <div class="authors-strip">
-        <span class="names">Sheng-You Chien, I-Hsuan Chu, Chia-Heng Hsu, Kuan-Ting Wu</span>
-        <span class="affil">National Taiwan University · Group 19 · 115-1 Robot Perception and Learning</span>
+    <!-- ================= RESULTS (DRILL ±x, A8.48) ================= -->
+    <section id="results" class="chapter">
+      <div class="chapter-head">
+        <h2 data-en="Power drill chuck axis" data-zh="電鑽夾頭軸主結果">Power drill chuck axis</h2>
+        <p data-en="Under Protocol B, each grasp closes onto its own LP-computed squeeze pose for both the ±x torque ramp and 6-direction pushes (S_min up to 100 N). Select any hand below to inspect how the binned median curve shifts above standard refinement at equal stability." data-zh="在測試方式 B 下，每個握法在 ±x 扭矩與六方向推力（S_min 上限 100 N）都使用自己由線性規劃算出的擠壓姿勢。點選下方不同手部，可查看控制穩定度後的抗扭曲線變化。">
+          Under Protocol B, each grasp closes onto its own LP-computed squeeze pose for both the ±x torque ramp and 6-direction pushes (S_min up to 100 N). Select any hand below to inspect how the binned median curve shifts above standard refinement at equal stability.
+        </p>
       </div>
 
-      <div class="metric-grid">
-        <div class="metric-card">
-          <div class="k" data-en="Drill ±x · Equal S_min" data-zh="電鑽 ±x · 同穩定度">Drill ±x · Equal S_min</div>
-          <div class="v olive">+0.52 N·m</div>
-          <div class="s" data-en="4/5 hands · pooled t = 13.7" data-zh="4/5 隻手成立 · 合併 t = 13.7">4/5 hands · pooled t = 13.7</div>
+      <div class="control-bar">
+        <div class="seg-list" id="hand-selector" role="tablist" aria-label="Select hand">
+          <button class="seg-btn active" data-hand="shadow" type="button">Shadow (5F)</button>
+          <button class="seg-btn" data-hand="dex3" type="button">Dex3-1 (3F)</button>
+          <button class="seg-btn" data-hand="leap" type="button">LEAP (4F)</button>
+          <button class="seg-btn" data-hand="mano" type="button">MANO (Human)</button>
+          <button class="seg-btn" data-hand="allegro" type="button">Allegro (4F)</button>
         </div>
-        <div class="metric-card">
-          <div class="k" data-en="Unseen ±y · Equal S_min" data-zh="未優化 ±y · 同穩定度">Unseen ±y · Equal S_min</div>
-          <div class="v olive">+0.20 N·m</div>
-          <div class="s" data-en="4/5 hands · pooled t = 7.0" data-zh="4/5 隻手成立 · 合併 t = 7.0">4/5 hands · pooled t = 7.0</div>
+        <span class="status-note" id="hand-verdict">Significant at equal grip stability</span>
+      </div>
+
+      <div class="readout-strip">
+        <div class="readout-item">
+          <span class="r-label">Mean Q (base → rec)</span>
+          <span class="r-val" id="stat-q">2.10 → 3.77 N·m</span>
         </div>
-        <div class="metric-card">
-          <div class="k" data-en="Rotating x–y (36°/s)" data-zh="旋轉扭力 x–y (36°/s)">Rotating x–y (36°/s)</div>
-          <div class="v olive">+0.33 N·m</div>
-          <div class="s" data-en="r16xy paired · t = 24.4" data-zh="r16xy 成對提升 · t = 24.4">r16xy paired · t = 24.4</div>
+        <div class="readout-item">
+          <span class="r-label">Median S_min (base → rec)</span>
+          <span class="r-val" id="stat-s">16.0 → 46.4 N</span>
         </div>
-        <div class="metric-card">
-          <div class="k" data-en="DGA Static Baseline" data-zh="DGA 靜態基準">DGA Static Baseline</div>
-          <div class="v red">0 / 64</div>
-          <div class="s" data-en="holds at 1 N·m chuck torque" data-zh="在 1 N·m 反扭矩下撐住">holds at 1 N·m chuck torque</div>
+        <div class="readout-item">
+          <span class="r-label">Equal-stability ΔQ</span>
+          <span class="r-val pos" id="stat-delta">+0.44 N·m (t = 3.1)</span>
+        </div>
+        <div class="readout-item">
+          <span class="r-label">Matched-pair ratio</span>
+          <span class="r-val pos" id="stat-ratio">1.08×</span>
         </div>
       </div>
 
-      <!-- INTERACTIVE 5-HAND EXPLORER -->
-      <figure class="figure-box">
-        <div class="figure-bar">
-          <div>
-            <span class="eyebrow" data-en="INTERACTIVE HAND INSPECTOR · Q VS. S_MIN (A8.48)" data-zh="互動式五手檢視 · 抗扭力 Q 對握持穩定度 S_min (A8.48)">INTERACTIVE HAND INSPECTOR · Q VS. S_MIN (A8.48)</span>
-          </div>
-          <div class="seg-group" id="hand-selector" role="tablist" aria-label="Select hand">
-            <button class="seg-btn active" data-hand="shadow" type="button">Shadow (5F)</button>
-            <button class="seg-btn" data-hand="dex3" type="button">Dex3-1 (3F)</button>
-            <button class="seg-btn" data-hand="leap" type="button">LEAP (4F)</button>
-            <button class="seg-btn" data-hand="mano" type="button">MANO (Human)</button>
-            <button class="seg-btn" data-hand="allegro" type="button">Allegro (4F)</button>
-          </div>
+      <figure class="figure-stage">
+        <div class="figure-img">
+          <img id="hand-plot-img" src="media/a8_48/q_vs_s_x_shadow.png" alt="Torque tolerance Q versus grip stability S_min for Shadow Hand under Protocol B" />
         </div>
-
-        <div class="ab-grid">
-          <div class="ab-panel">
-            <div class="ab-head">
-              <span class="badge badge-a" data-en="A · base (standard refinement)" data-zh="A · base（一般修正）">A · base (standard refinement)</span>
-              <span class="eyebrow" id="hand-cap-note">cap (Exp Z): —</span>
-            </div>
-            <div class="ab-nums">
-              <div>
-                <span class="stat-lbl">Mean Q (±x)</span>
-                <span class="stat-val" id="stat-base-q">2.10 N·m</span>
-              </div>
-              <div>
-                <span class="stat-lbl">Median S_min</span>
-                <span class="stat-val" id="stat-base-s">16.0 N</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="ab-panel">
-            <div class="ab-head">
-              <span class="badge badge-b" data-en="B · rec (ours, 800 steps)" data-zh="B · rec（我們的方法，800 步）">B · rec (ours, 800 steps)</span>
-              <span class="badge badge-b" id="hand-verdict">✓ Significant</span>
-            </div>
-            <div class="ab-nums">
-              <div>
-                <span class="stat-lbl">Mean Q (±x)</span>
-                <span class="stat-val olive" id="stat-rec-q">3.77 N·m</span>
-              </div>
-              <div>
-                <span class="stat-lbl">Median S_min</span>
-                <span class="stat-val olive" id="stat-rec-s">46.4 N</span>
-              </div>
-              <div>
-                <span class="stat-lbl">Equal-Stab ΔQ (t)</span>
-                <span class="stat-val olive" id="stat-delta">+0.44 (3.1)</span>
-              </div>
-              <div>
-                <span class="stat-lbl">Paired Ratio</span>
-                <span class="stat-val olive" id="stat-ratio">1.08×</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="plot-img-wrap">
-          <img id="hand-plot-img" src="media/a8_48/q_vs_s_x_shadow.png" alt="Q vs S_min regression plot for Shadow Hand" />
-        </div>
-        <figcaption class="plot-caption">
-          <span id="hand-plot-note">Dots = individual test grasps; solid line = binned median of each arm; gray dashed line = base median for direct equal-S_min comparison.</span>
-          <span class="eyebrow" id="hand-extra-note">Protocol B · 6 N·m cap</span>
+        <figcaption class="figcaption" id="hand-plot-note">
+          Shadow (5F): torque-capacity refinement shifts the binned median curve cleanly above standard refinement across grip stability, while raising median S_min from 16 to 46 N.
         </figcaption>
       </figure>
 
-      <div class="callout">
-        <div class="kicker" data-en="Diagnostic Note · Why only Allegro? (A8.46 &amp; Exp AB)" data-zh="診斷筆記 · 為什麼只有 Allegro 不顯著？(A8.46 與 Exp AB)">Diagnostic Note · Why only Allegro? (A8.46 &amp; Exp AB)</div>
-        <span data-en="In Shadow, LEAP, Dex3-1, and MANO, <strong>rec</strong> shifts thumb contact onto non-tip phalanges (e.g., Shadow 60%→86%, Dex3-1 35%→66%). On <strong>Allegro</strong>, thumb tip-only contact increased (58%→73%). Extending refinement to 1600 steps (Exp AB / A8.58) makes Allegro turn significant (+0.24 N·m, t = 2.7; pooled +0.63 N·m, t = 16.5)." data-zh="在 Shadow、LEAP、Dex3-1、MANO 上，<strong>rec</strong> 都讓拇指更多用非指尖指節接觸（例如 Shadow 60%→86%、Dex3-1 35%→66%）；只有 <strong>Allegro</strong> 反而更依賴拇指指尖（58%→73%）。若將優化步數延長至 1600 步（Exp AB / A8.58），Allegro 轉為顯著（+0.24 N·m, t = 2.7；五手合併 +0.63 N·m, t = 16.5）。">
-          In Shadow, LEAP, Dex3-1, and MANO, <strong>rec</strong> shifts thumb contact onto non-tip phalanges (e.g., Shadow 60%→86%, Dex3-1 35%→66%). On <strong>Allegro</strong>, thumb tip-only contact increased (58%→73%). Extending refinement to 1600 steps (Exp AB / A8.58) makes Allegro turn significant (+0.24 N·m, t = 2.7; pooled +0.63 N·m, t = 16.5).
+      <div class="note-band">
+        <strong data-en="Why Allegro lags at 800 steps." data-zh="為何 Allegro 在 800 步時不顯著。">Why Allegro lags at 800 steps.</strong>
+        <span data-en=" Across Shadow, LEAP, Dex3-1, and MANO, refinement shifts thumb contact onto non-tip phalanges (Shadow 60% to 86%, Dex3-1 35% to 66%). On Allegro, thumb tip-only contact rises from 58% to 73%. Running 1600 steps (Exp AB) brings Allegro to +0.24 N·m (t = 2.7) and pooled gain to +0.63 N·m (t = 16.5)." data-zh=" 在 Shadow、LEAP、Dex3-1 與 MANO 上，優化都會讓拇指更多以非指尖指節接觸（例如 Shadow 60% 升至 86%、Dex3-1 35% 升至 66%）；只有 Allegro 的拇指指尖單點接觸反而由 58% 升至 73%。延長至 1600 步（Exp AB）後，Allegro 轉為顯著（+0.24 N·m, t = 2.7），五手合併提升至 +0.63 N·m（t = 16.5）。">
+          Across Shadow, LEAP, Dex3-1, and MANO, refinement shifts thumb contact onto non-tip phalanges (Shadow 60% to 86%, Dex3-1 35% to 66%). On Allegro, thumb tip-only contact rises from 58% to 73%. Running 1600 steps (Exp AB) brings Allegro to +0.24 N·m (t = 2.7) and pooled gain to +0.63 N·m (t = 16.5).
         </span>
       </div>
 
-      <h2 id="table-x" data-en="Table 1. Power Drill Chuck Axis (±x, Protocol B, A8.48)" data-zh="表 1. 電鑽夾頭軸（±x，測試方式 B，A8.48）">Table 1. Power Drill Chuck Axis (±x, Protocol B, A8.48)</h2>
+      <p class="table-caption">
+        <strong data-en="Table 1." data-zh="表 1.">Table 1.</strong>
+        <span data-en=" Power drill chuck axis (±x, Protocol B). Prior capacity term (cap, without recruitment or looser pose limits) succeeds only on MANO (+0.70, t = 8.1)." data-zh=" 電鑽夾頭軸（±x，測試方式 B）。舊版抗扭項（cap，無指節招募與放寬限制）僅在 MANO 顯著（+0.70, t = 8.1）。">
+          Power drill chuck axis (±x, Protocol B). Prior capacity term (cap, without recruitment or looser pose limits) succeeds only on MANO (+0.70, t = 8.1).
+        </span>
+      </p>
       <div class="table-wrap">
         <table class="bt">
           <thead>
             <tr>
               <th>Hand</th>
               <th>Mean Q base → rec ↑</th>
-              <th>Med. S_min base → rec ↑</th>
-              <th>Equal-Stab ΔQ (t) ↑</th>
-              <th>Paired Ratio ↑</th>
-              <th>Verdict</th>
+              <th>Median S_min base → rec ↑</th>
+              <th>Equal-stability ΔQ (t) ↑</th>
+              <th>Paired ratio ↑</th>
+              <th>Significant</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Shadow (5F)</td><td>2.10 → <u>3.77</u></td><td>16.0 → <u>46.4 N</u></td><td>+0.44 (3.1)</td><td>1.08×</td><td class="tag-yes">✓ Yes</td></tr>
-            <tr><td>Allegro (4F)</td><td>1.45 → 1.88</td><td>13.1 → 17.8 N</td><td>+0.11 (1.3)</td><td>1.05×</td><td class="tag-no">— No</td></tr>
-            <tr><td>LEAP (4F)</td><td>0.87 → 1.51</td><td>7.8 → 10.4 N</td><td>+0.36 (5.3)</td><td>1.39×</td><td class="tag-yes">✓ Yes</td></tr>
-            <tr><td>Dex3-1 (3F)</td><td>0.47 → 1.09</td><td>9.7 → 18.1 N</td><td><u>+0.38</u> (11.3)</td><td><strong>1.70×</strong></td><td class="tag-yes">✓ Yes</td></tr>
-            <tr><td>MANO (Human)</td><td>1.83 → <strong>4.12</strong></td><td>35.7 → <strong>72.9 N</strong></td><td><strong>+1.47</strong> (14.8)</td><td><u>1.50×</u></td><td class="tag-yes">✓ Yes</td></tr>
-            <tr class="pooled"><td>Pooled (5 hands)</td><td>—</td><td>—</td><td>+0.52 (t = 13.7)</td><td>—</td><td class="tag-yes">4 / 5</td></tr>
+            <tr><td>Shadow (5F)</td><td>2.10 → <u>3.77</u></td><td>16.0 → <u>46.4 N</u></td><td>+0.44 (3.1)</td><td>1.08×</td><td class="val-yes">Yes</td></tr>
+            <tr><td>Allegro (4F)</td><td>1.45 → 1.88</td><td>13.1 → 17.8 N</td><td>+0.11 (1.3)</td><td>1.05×</td><td class="val-no">No</td></tr>
+            <tr><td>LEAP (4F)</td><td>0.87 → 1.51</td><td>7.8 → 10.4 N</td><td>+0.36 (5.3)</td><td>1.39×</td><td class="val-yes">Yes</td></tr>
+            <tr><td>Dex3-1 (3F)</td><td>0.47 → 1.09</td><td>9.7 → 18.1 N</td><td><u>+0.38</u> (11.3)</td><td><strong>1.70×</strong></td><td class="val-yes">Yes</td></tr>
+            <tr><td>MANO (Human)</td><td>1.83 → <strong>4.12</strong></td><td>35.7 → <strong>72.9 N</strong></td><td><strong>+1.47</strong> (14.8)</td><td><u>1.50×</u></td><td class="val-yes">Yes</td></tr>
+            <tr class="summary-row"><td>Pooled (5 hands)</td><td>—</td><td>—</td><td>+0.52 (t = 13.7)</td><td>—</td><td class="val-yes">4 / 5</td></tr>
           </tbody>
         </table>
       </div>
-
-      <div class="pager">
-        <span>Section 1 / 5</span>
-        <button type="button" onclick="switchTab('unseen-y')" data-en="Next · Unseen ±y &amp; Tools →" data-zh="下一頁 · 未優化 ±y 與工具 →">Next · Unseen ±y &amp; Tools →</button>
-      </div>
     </section>
 
-    <!-- ==================== TAB 02: UNSEEN ±y & TOOLS ==================== -->
-    <section id="tab-unseen-y" class="panel-view">
-      <div class="intro-top">
-        <span class="eyebrow" data-en="GENERALIZATION · UNSEEN AXIS (±y) &amp; SECOND TOOL" data-zh="推廣測試 · 未優化扭矩軸 (±y) 與第二種實體工具">GENERALIZATION · UNSEEN AXIS (±y) &amp; SECOND TOOL</span>
+    <!-- ================= GENERALIZATION (UNSEEN y, TOOLS, MIXED x-y) ================= -->
+    <section id="generalization" class="chapter">
+      <div class="chapter-head">
+        <h2 data-en="Unseen axes, rotating torque, and new tools" data-zh="未優化軸向、旋轉扭力與新工具">Unseen axes, rotating torque, and new tools</h2>
+        <p data-en="Grasps refined only for the drill chuck axis (±x) still outperform standard refinement on the unseen handle axis (±y) across the same 4 of 5 hands. On an abstract ribbed grip, single-axis and 4-axis minimax refinement all hold up under fixed and rotating x–y plane torques." data-zh="只針對夾頭軸（±x）優化的握法，直接測試未優化的握把軸（±y）時，仍在同樣 4 / 5 隻手上更抗扭。在抽象凸肋握把上，單軸與四軸最弱方向優化在固定與連續旋轉 x–y 扭力下皆顯著領先。">
+          Grasps refined only for the drill chuck axis (±x) still outperform standard refinement on the unseen handle axis (±y) across the same 4 of 5 hands. On an abstract ribbed grip, single-axis and 4-axis minimax refinement all hold up under fixed and rotating x–y plane torques.
+        </p>
       </div>
-      <h1 data-en="Does x-axis refinement generalize to unseen torque axes and new tools?" data-zh="只針對 x 軸優化的握法，換成 y 軸或其他工具還有效嗎？">Does x-axis refinement generalize to unseen torque axes and new tools?</h1>
-      <p class="lead" data-en="Yes. Without re-optimizing for the handle axis (±y), <strong>rec</strong> still improves equal-stability torque tolerance on the exact same <strong>4 of 5 hands (pooled +0.20 N·m, t = 7.0)</strong>, while the prior capacity term (cap) fails on 0/5 hands." data-zh="有效。<strong>rec</strong> 只針對電鑽夾頭軸（x）優化，直接拿去測繞握把扭轉（±y）時，控制穩定度後仍在同樣 <strong>4 / 5 隻手上顯著更抗扭（合併 +0.20 N·m, t = 7.0）</strong>；而舊版抗扭項（cap）在 y 軸則是 0/5 隻手成立。">
-        Yes. Without re-optimizing for the handle axis (±y), <strong>rec</strong> still improves equal-stability torque tolerance on the exact same <strong>4 of 5 hands (pooled +0.20 N·m, t = 7.0)</strong>, while the prior capacity term (cap) fails on 0/5 hands.
-      </p>
 
-      <figure class="figure-box">
-        <div class="figure-bar">
-          <span class="eyebrow" data-en="SELECT BENCHMARK · BASE VS. OURS" data-zh="切換實驗組別 · BASE VS. 我們的方法">SELECT BENCHMARK · BASE VS. OURS</span>
-          <div class="seg-group" id="tool-selector">
-            <button class="seg-btn active" data-bench="drill_y" type="button">Drill Unseen ±y (A8.50)</button>
-            <button class="seg-btn" data-bench="drill_u" type="button">Unscreened Drill ±y (A8.53)</button>
-            <button class="seg-btn" data-bench="blender" type="button">Stick Blender ±y (A8.52)</button>
-          </div>
+      <div class="control-bar">
+        <div class="seg-list" id="tool-selector">
+          <button class="seg-btn active" data-bench="drill_y" type="button">Drill unseen ±y</button>
+          <button class="seg-btn" data-bench="drill_u" type="button">Unscreened drill ±y</button>
+          <button class="seg-btn" data-bench="blender" type="button">Stick blender ±y</button>
         </div>
-        <div class="ab-head" style="margin-bottom:10px;">
-          <span class="eyebrow" id="tool-bench-desc">rec (optimized for ±x only) evaluated on ±y (10 N·m cap, 20 s)</span>
-          <div style="display:flex; gap:10px; align-items:center; font-family:var(--mono); font-size:11.5px;">
-            <span><span style="display:inline-block;width:10px;height:10px;background:#8e8d84;margin-right:4px;"></span>base</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:#526021;margin-right:4px;"></span>ours</span>
-          </div>
-        </div>
-        <div id="tool-bars" class="bar-list"></div>
-        <div class="callout olive" style="margin-top:16px; margin-bottom:0;">
-          <div class="kicker" id="tool-takeaway-kicker">Takeaway</div>
-          <div id="tool-takeaway-body"></div>
-        </div>
-      </figure>
-
-      <div class="pager">
-        <button type="button" onclick="switchTab('drill-x')" data-en="← Prev · Drill ±x" data-zh="← 上一頁 · 電鑽 ±x">← Prev · Drill ±x</button>
-        <span>Section 2 / 5</span>
-        <button type="button" onclick="switchTab('mixed-xy')" data-en="Next · Mixed &amp; Rotating x–y →" data-zh="下一頁 · 混合與旋轉 x–y →">Next · Mixed &amp; Rotating x–y →</button>
+        <span class="status-note" id="tool-bench-desc">rec (optimized for ±x only) tested on ±y</span>
       </div>
+
+      <div class="bar-legend">
+        <span><span class="legend-swatch swatch-base"></span>Standard refinement (base)</span>
+        <span><span class="legend-swatch swatch-ours"></span>Torque-capacity refinement (ours)</span>
+      </div>
+      <div id="tool-bars" class="bar-rows"></div>
+      <p class="figcaption" id="tool-takeaway-body" style="margin-bottom:40px;"></p>
+
+      <div class="control-bar">
+        <div class="seg-list" id="mix-selector">
+          <button class="seg-btn active" data-slice="near_x" type="button">Near x (&lt;30°)</button>
+          <button class="seg-btn" data-slice="oblique" type="button">Oblique (30–60°)</button>
+          <button class="seg-btn" data-slice="near_y" type="button">Near y (&gt;60°)</button>
+          <button class="seg-btn" data-slice="rotating" type="button">Rotating 36°/s</button>
+        </div>
+        <span class="status-note">Abstract ribbed grip — pooled paired ΔQ vs. base</span>
+      </div>
+
+      <div id="mix-bars" class="bar-rows"></div>
+      <p class="figcaption" id="mix-note"></p>
     </section>
 
-    <!-- ==================== TAB 03: MIXED & ROTATING x-y ==================== -->
-    <section id="tab-mixed-xy" class="panel-view">
-      <div class="intro-top">
-        <span class="eyebrow" data-en="ABSTRACT RIBBED GRIP · X–Y PLANE DIRECTIONS (A8.57, A8.60)" data-zh="抽象凸肋握把 · X–Y 平面混合與旋轉方向 (A8.57, A8.60)">ABSTRACT RIBBED GRIP · X–Y PLANE DIRECTIONS (A8.57, A8.60)</span>
+    <!-- ================= METHOD ================= -->
+    <section id="method" class="chapter">
+      <div class="chapter-head">
+        <h2 data-en="Method: torque-capacity objective" data-zh="方法：力學抗扭能力優化">Method: torque-capacity objective</h2>
+        <p data-en="We solve a per-grasp linear program for the largest reaction torque the contacts can resist under friction cones and each hand’s real joint torque limits, differentiate through the LP duals via the envelope theorem, and recruit nearby links that would carry load." data-zh="針對每個握法求解考慮摩擦錐與真實關節力矩上限的線性規劃，透過包絡定理以對偶變數取得梯度，並將附近可承載力量的指節拉向物體表面。">
+          We solve a per-grasp linear program for the largest reaction torque the contacts can resist under friction cones and each hand’s real joint torque limits, differentiate through the LP duals via the envelope theorem, and recruit nearby links that would carry load.
+        </p>
       </div>
-      <h1 data-en="What if the torque axis is unknown or rotates during operation?" data-zh="如果扭矩方向不固定、甚至在操作中持續旋轉呢？">What if the torque axis is unknown or rotates during operation?</h1>
-      <p class="lead" data-en="On the symmetric ribbed grip (0.895 kg), we compare single-axis refinement (<code>r16x</code>, <code>r16y</code>) against a 4-axis minimax objective (<code>r16xy</code>, covering 0°/45°/90°/135°). All three beat <code>base</code> across every angle and under continuous 36°/s rotation." data-zh="在對稱凸肋抽象握把（0.895 kg）上，我們比較單軸優化（<code>r16x</code>、<code>r16y</code>）與四軸最弱方向目標（<code>r16xy</code>：0°/45°/90°/135°）。三者在每個角度區段與 36°/s 連續旋轉扭力下都顯著優於 <code>base</code>。">
-        On the symmetric ribbed grip (0.895 kg), we compare single-axis refinement (<code>r16x</code>, <code>r16y</code>) against a 4-axis minimax objective (<code>r16xy</code>, covering 0°/45°/90°/135°). All three beat <code>base</code> across every angle and under continuous 36°/s rotation.
-      </p>
 
-      <figure class="figure-box">
-        <div class="figure-bar">
-          <span class="eyebrow" data-en="TORQUE DIRECTION SLICE (POOLED PAIRED ΔQ VS. BASE)" data-zh="扭矩方向切片（五手合併成對 ΔQ 相對 BASE）">TORQUE DIRECTION SLICE (POOLED PAIRED ΔQ VS. BASE)</span>
-          <div class="seg-group" id="mix-selector">
-            <button class="seg-btn active" data-slice="near_x" type="button">Near x (&lt;30°)</button>
-            <button class="seg-btn" data-slice="oblique" type="button">Oblique (30–60°)</button>
-            <button class="seg-btn" data-slice="near_y" type="button">Near y (&gt;60°)</button>
-            <button class="seg-btn" data-slice="rotating" type="button">Rotating 36°/s (A8.60)</button>
-          </div>
+      <div class="method-cols">
+        <div class="method-col">
+          <h3>Dexonomy initialization</h3>
+          <p>Generate initial handle grasps across 5 hand morphologies, then extract one deepest contact point per link within 1.5 mm and its surface normal.</p>
         </div>
-        <div id="mix-bars" class="bar-list"></div>
-        <figcaption class="plot-caption" style="margin-top:14px;">
-          <span id="mix-note">Ordering stays r16xy ≈ r16y ≥ r16x across both fixed and rotating torque directions; optimizing any axis strengthens the whole grasp.</span>
-        </figcaption>
-      </figure>
-
-      <h2 data-en="Table 2. Equal-Stability Comparison on Abstract Grip (A8.57 &amp; A8.60)" data-zh="表 2. 抽象握把控制穩定度後的五手合併提升（A8.57 與 A8.60）">Table 2. Equal-Stability Comparison on Abstract Grip (A8.57 &amp; A8.60)</h2>
-      <div class="table-wrap">
-        <table class="bt">
-          <thead>
-            <tr>
-              <th>Comparison</th>
-              <th>Fixed x–y Eq-Stab ΔQ (t) ↑</th>
-              <th>Rotating 36°/s Paired ΔQ (t) ↑</th>
-              <th>Rotating Eq-Stab ΔQ (t) ↑</th>
-              <th>Significant Hands (Rot.)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>r16x − base</td><td>+0.13 (3.6)</td><td>+0.27 (21.8)</td><td>+0.08 (3.1)</td><td>Shadow, Allegro, LEAP, Dex3-1</td></tr>
-            <tr><td>r16y − base</td><td>+0.17 (4.7)</td><td>+0.29 (23.5)</td><td>+0.12 (4.5)</td><td>Shadow, Allegro, LEAP, Dex3-1</td></tr>
-            <tr class="pooled"><td>r16xy − base (4-axis min)</td><td><strong>+0.17 (5.2)</strong></td><td><strong>+0.33 (24.4)</strong></td><td><strong>+0.13 (4.8)</strong></td><td>Shadow, Allegro, LEAP, Dex3-1</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="pager">
-        <button type="button" onclick="switchTab('unseen-y')" data-en="← Prev · Unseen ±y" data-zh="← 上一頁 · 未優化 ±y">← Prev · Unseen ±y</button>
-        <span>Section 3 / 5</span>
-        <button type="button" onclick="switchTab('method')" data-en="Next · Method &amp; LP →" data-zh="下一頁 · 方法與線性規劃 →">Next · Method &amp; LP →</button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 04: METHOD & LP ==================== -->
-    <section id="tab-method" class="panel-view">
-      <div class="intro-top">
-        <span class="eyebrow" data-en="FORMULATION · TORQUE-CAPACITY LP &amp; PROTOCOL B (A8.42, A8.47)" data-zh="演算法設計 · 力學抗扭線性規劃與測試方式 B (A8.42, A8.47)">FORMULATION · TORQUE-CAPACITY LP &amp; PROTOCOL B (A8.42, A8.47)</span>
-      </div>
-      <h1 data-en="Method: Torque-Capacity Objective" data-zh="方法：以力學抗扭能力為目標的握法優化">Method: Torque-Capacity Objective</h1>
-      <p class="lead" data-en="We refine Dexonomy grasps directly on each hand’s exact kinematics and motor torque limits, using LP duals (envelope theorem) plus prospective link recruitment." data-zh="我們直接在每隻手真實的運動學與馬達力矩上限上微調 Dexonomy 握法，透過線性規劃對偶變數（包絡定理）計算梯度，並將附近可承載力量的指節拉向表面。">
-        We refine Dexonomy grasps directly on each hand’s exact kinematics and motor torque limits, using LP duals (envelope theorem) plus prospective link recruitment.
-      </p>
-
-      <div class="pipeline-strip">
-        <div class="pipe-step">
-          <div class="num">STEP 01</div>
-          <div class="t">Dexonomy Grasp Init</div>
-          <div class="d">Initial grasp poses on the tool handle across 5 hands; extract 1 deepest contact point per link within 1.5 mm.</div>
+        <div class="method-col accent-col">
+          <h3>Refinement and torque capacity</h3>
+          <p>Run 800 Adam steps combining the LP dual gradient, prospective contact recruitment (links within 10 mm), looser pose limits (×3 wrist, 0.3 rad joints), and tendon projection.</p>
         </div>
-        <div class="pipe-step hl">
-          <div class="num">STEP 02 · CORE</div>
-          <div class="t">Refinement + Torque Capacity</div>
-          <div class="d">800 Adam steps with LP dual gradient, prospective link recruitment (≤ 10 mm), looser pose limits (×3 / 0.3 rad), and tendon projection.</div>
-        </div>
-        <div class="pipe-step">
-          <div class="num">STEP 03</div>
-          <div class="t">Protocol B Evaluation</div>
-          <div class="d">Compute each grasp’s own LP squeeze pose q_tgt = q + τ_J / (0.05 K); test ±τ torque ramp (Q) and 6-dir 100 N pushes (S_min).</div>
+        <div class="method-col">
+          <h3>Protocol B evaluation</h3>
+          <p>Close onto each grasp’s own LP squeeze pose q_tgt = q + τ_J / (0.05 K) for both ±τ torque ramps (Q) and 6-direction 100 N pushes (S_min).</p>
         </div>
       </div>
 
-      <div class="eq-card">
-        <div class="eq-title">Mechanical Torque-Capacity LP (±t̂, two LPs per grasp, τ* = min(τ⁺, τ⁻))</div>
-        <div><strong>max<sub>f, τ</sub> τ</strong> &nbsp;&nbsp; s.t. &nbsp;&nbsp;
-          f<sub>i</sub> ∈ friction cone (8-sided, μ = 1.0), &nbsp;
+      <div class="math-block">
+        <div class="math-formula">
+          max<sub>f, τ</sub> τ &nbsp;&nbsp; s.t. &nbsp;&nbsp;
+          f<sub>i</sub> ∈ friction cone (μ = 1.0), &nbsp;
           Σ<sub>i</sub> f<sub>i</sub> = −m g, &nbsp;
           Σ<sub>i</sub> (p<sub>i</sub> − c) × f<sub>i</sub> = −τ t̂, &nbsp;
           |J<sup>⊤</sup> f|<sub>j</sub> ≤ τ<sub>j</sub><sup>max</sup>
         </div>
-        <div style="margin-top:10px; font-family:var(--sans); font-size:14px; color:var(--muted);">
-          <strong>Envelope-theorem surrogate:</strong> <code>f* = −(y_E · M(p, F)) − (y_J · τ_J(q, F))</code><br />
-          <strong>Contact recruitment:</strong> Links within <code>10 mm</code> enter a second prospective LP; links it loads are pulled onto the surface via <code>w_rec · share · (1000 · relu(gap − touch))²</code>.
+        <div class="math-notes">
+          Solved for both <code>+t̂</code> and <code>−t̂</code>; grasp capacity is <code>τ* = min(τ⁺, τ⁻)</code>.
+          The envelope-theorem surrogate <code>f* = −(y_E · M(p, F)) − (y_J · τ_J(q, F))</code> supplies the gradient through contact positions and Jacobians, while a prospective LP over links within <code>10 mm</code> guides contact recruitment.
         </div>
       </div>
 
-      <h2 data-en="Progression Across Refinement Variants (Drill ±x, Protocol B)" data-zh="各版本優化設定比較（電鑽 ±x，測試方式 B）">Progression Across Refinement Variants (Drill ±x, Protocol B)</h2>
+      <p class="table-caption">
+        <strong data-en="Table 2." data-zh="表 2.">Table 2.</strong>
+        <span data-en=" Progression across refinement variants on the power drill (±x, Protocol B, pooled over 5 hands)." data-zh=" 電鑽 ±x 各優化版本演進（測試方式 B，五手合併）。">
+          Progression across refinement variants on the power drill (±x, Protocol B, pooled over 5 hands).
+        </span>
+      </p>
       <div class="table-wrap">
         <table class="bt">
           <thead>
             <tr>
               <th>Variant</th>
               <th>Capacity LP</th>
-              <th>Looser Pose (×3 / 0.3)</th>
-              <th>Contact Recruit.</th>
+              <th>Looser pose limits</th>
+              <th>Contact recruitment</th>
               <th>Steps</th>
-              <th>Equal-Stab ΔQ (t) ↑</th>
+              <th>Equal-stability ΔQ (t) ↑</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>base (standard)</td><td class="tag-no">—</td><td class="tag-no">—</td><td class="tag-no">—</td><td>—</td><td>ref. (0.00)</td></tr>
-            <tr><td>cap (Exp Z)</td><td class="tag-yes">✓</td><td class="tag-no">—</td><td class="tag-no">—</td><td>400</td><td>+0.19 (5.8)</td></tr>
-            <tr><td><strong>rec (A8.48, main)</strong></td><td class="tag-yes">✓</td><td class="tag-yes">✓</td><td class="tag-yes">✓</td><td>800</td><td><u>+0.52 (13.7)</u></td></tr>
-            <tr class="pooled"><td>r16x (Exp AB, A8.58)</td><td class="tag-yes">✓</td><td class="tag-yes">✓</td><td class="tag-yes">✓</td><td>1600</td><td><strong>+0.63 (16.5)</strong></td></tr>
+            <tr><td>base (standard)</td><td class="val-no">—</td><td class="val-no">—</td><td class="val-no">—</td><td>—</td><td>ref.</td></tr>
+            <tr><td>cap (Exp Z)</td><td class="val-yes">Yes</td><td class="val-no">—</td><td class="val-no">—</td><td>400</td><td>+0.19 (5.8)</td></tr>
+            <tr><td>rec (main, A8.48)</td><td class="val-yes">Yes</td><td class="val-yes">Yes</td><td class="val-yes">Yes</td><td>800</td><td><u>+0.52 (13.7)</u></td></tr>
+            <tr class="summary-row"><td>r16x (Exp AB, A8.58)</td><td class="val-yes">Yes</td><td class="val-yes">Yes</td><td class="val-yes">Yes</td><td>1600</td><td><strong>+0.63 (16.5)</strong></td></tr>
           </tbody>
         </table>
       </div>
-
-      <div class="pager">
-        <button type="button" onclick="switchTab('mixed-xy')" data-en="← Prev · Mixed x–y" data-zh="← 上一頁 · 混合 x–y">← Prev · Mixed x–y</button>
-        <span>Section 4 / 5</span>
-        <button type="button" onclick="switchTab('demos')" data-en="Next · Failure Demos →" data-zh="下一頁 · 模擬影片 →">Next · Failure Demos →</button>
-      </div>
     </section>
 
-    <!-- ==================== TAB 05: FAILURE DEMOS & VIDEOS ==================== -->
-    <section id="tab-demos" class="panel-view">
-      <div class="intro-top">
-        <span class="eyebrow" data-en="MOTIVATION · ISAACLAB SIMULATION RECORDINGS" data-zh="研究動機 · ISAACLAB 模擬錄影">MOTIVATION · ISAACLAB SIMULATION RECORDINGS</span>
+    <!-- ================= FAILURE DEMOS ================= -->
+    <section id="demos" class="chapter">
+      <div class="chapter-head">
+        <h2 data-en="Why static grasp generators fail" data-zh="為何現有靜態握法會失效">Why static grasp generators fail</h2>
+        <p data-en="Off-the-shelf DexGrasp-Anything (DGA) grasps tested on the 0.895 kg YCB power drill in IsaacLab: only 1 of 64 holds gravity alone, and 0 of 64 survive 1 N·m of chuck reaction torque." data-zh="現成的 DexGrasp-Anything（DGA）握法在 IsaacLab 測試 0.895 kg 電鑽：僅 1 / 64 能撐住重力，開啟 1 N·m 反扭矩後 0 / 64 抓穩。">
+          Off-the-shelf DexGrasp-Anything (DGA) grasps tested on the 0.895 kg YCB power drill in IsaacLab: only 1 of 64 holds gravity alone, and 0 of 64 survive 1 N·m of chuck reaction torque.
+        </p>
       </div>
-      <h1 data-en="Why static grasp generators fail under reaction torque" data-zh="為什麼現有靜態握法生成器擋不住馬達反扭矩？">Why static grasp generators fail under reaction torque</h1>
-      <p class="lead" data-en="Off-the-shelf DexGrasp-Anything (DGA) grasps evaluated on the 0.895 kg YCB power drill in IsaacLab. Only <strong>1 / 64</strong> holds under gravity alone, and <strong>0 / 64</strong> survive a 1 N·m chuck torque." data-zh="現成的 DexGrasp-Anything（DGA）握法在 IsaacLab 中測試 0.895 kg YCB 電鑽：只靠承重時僅 <strong>1 / 64</strong> 抓穩，開啟 1 N·m 反扭矩後 <strong>0 / 64</strong> 撐住。">
-        Off-the-shelf DexGrasp-Anything (DGA) grasps evaluated on the 0.895 kg YCB power drill in IsaacLab. Only <strong>1 / 64</strong> holds under gravity alone, and <strong>0 / 64</strong> survive a 1 N·m chuck torque.
-      </p>
 
       <div class="video-grid">
-        <div class="video-card">
+        <div class="video-item">
           <video controls muted loop playsinline preload="metadata" src="media/videos/env0_grasp0_tau0.mp4"></video>
-          <div class="v-cap">
-            <div class="v-title">τ = 0 N·m · Grasp #21 (Hold only)</div>
-            <div class="v-desc">The only DGA grasp (1/64) that survives gravity alone—supporting the handle from below.</div>
-          </div>
+          <h3>τ = 0 N·m, Grasp #21</h3>
+          <p>The single DGA grasp (1/64) that survives gravity alone by cradling the handle from below.</p>
         </div>
-        <div class="video-card">
+        <div class="video-item">
           <video controls muted loop playsinline preload="metadata" src="media/videos/env1_grasp0_tau1.mp4"></video>
-          <div class="v-cap">
-            <div class="v-title">τ = 1 N·m · Same Grasp #21 (Twisted out)</div>
-            <div class="v-desc">Once the drill motor starts at 1 N·m, fingers cannot wrap against the reaction couple and the drill spins out.</div>
-          </div>
+          <h3>τ = 1 N·m, Same Grasp #21</h3>
+          <p>Once the motor applies 1 N·m about the chuck axis, the drill immediately twists out of the hand.</p>
         </div>
-        <div class="video-card">
+        <div class="video-item">
           <video controls muted loop playsinline preload="metadata" src="media/videos/env4_grasp2_tau0.mp4"></video>
-          <div class="v-cap">
-            <div class="v-title">τ = 0 N·m · Grasp #43 (Gravity slip)</div>
-            <div class="v-desc">Most static grasps slip immediately when gravity compensation is released before the motor even starts.</div>
-          </div>
+          <h3>τ = 0 N·m, Grasp #43</h3>
+          <p>Typical static grasp failing during the hold phase before any reaction torque is applied.</p>
         </div>
       </div>
 
-      <figure class="figure-box">
-        <div class="ab-head">
-          <span class="eyebrow">CONTACT SHEET · DGA BASELINE ROLLOUTS</span>
-          <a class="eyebrow" href="https://github.com/popo9790/torque-capacity-grasping" target="_blank" rel="noopener">Code &amp; Reproduction ↗</a>
+      <figure class="figure-stage">
+        <div class="figure-img">
+          <img src="media/videos/contact_sheet.png" alt="Contact sheet of baseline DGA drill torque rollouts" />
         </div>
-        <div class="plot-img-wrap">
-          <img src="media/videos/contact_sheet.png" alt="Contact sheet of DGA drill torque rollouts" />
-        </div>
+        <figcaption class="figcaption">
+          Contact sheet of baseline DGA rollouts on the YCB power drill in IsaacLab.
+        </figcaption>
       </figure>
-
-      <div class="pager">
-        <button type="button" onclick="switchTab('method')" data-en="← Prev · Method &amp; LP" data-zh="← 上一頁 · 方法與線性規劃">← Prev · Method &amp; LP</button>
-        <span>Section 5 / 5</span>
-        <button type="button" onclick="switchTab('drill-x')" data-en="Back to start ↑" data-zh="回到第一頁 ↑">Back to start ↑</button>
-      </div>
     </section>
 
   </main>
 
-  <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Torque-Aware Grasp Refinement · Sheng-You Chien, I-Hsuan Chu, Chia-Heng Hsu, Kuan-Ting Wu</span>
-      <span>NTU CSIE · 115-1 Robot Perception and Learning · Group 19</span>
+      <span>Sheng-You Chien, I-Hsuan Chu, Chia-Heng Hsu, Kuan-Ting Wu — National Taiwan University, Group 19</span>
+      <a href="https://github.com/popo9790/torque-capacity-grasping" target="_blank" rel="noopener">github.com/popo9790/torque-capacity-grasping</a>
     </div>
   </footer>
 
