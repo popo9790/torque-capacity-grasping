@@ -115,11 +115,11 @@ function renderAxisTable(axis) {
       <thead>
         <tr>
           <th>Hand</th>
-          <th>All grasps (standard → ours) ↑</th>
-          <th>Med. grip stab. (standard → ours) ↑</th>
-          <th>Equal stab. gain (t) ↑</th>
-          <th>1-to-1 ratio ↑</th>
-          <th>Significant</th>
+          <th>All grasps [N·m] ↑<small>standard → ours</small></th>
+          <th>Grip stability ↑<small>standard → ours</small></th>
+          <th>Equal stab. gain ↑<small>Δ [N·m] (t)</small></th>
+          <th>1-to-1 ratio ↑<small>equal stab.</small></th>
+          <th>Sig.</th>
         </tr>
       </thead>
       <tbody>${bodyRows}${pooledRow}</tbody>
