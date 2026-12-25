@@ -41,6 +41,10 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           <span>Code</span>
         </a>
+        <a class="pill-btn" href="#teaser-demo">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l10 5-10 5V3z"/></svg>
+          <span data-en="Videos" data-zh="模擬影片">Videos</span>
+        </a>
         <a class="pill-btn" href="#method">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5A1.5 1.5 0 013.5 1h9A1.5 1.5 0 0114 2.5v11a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 13.5v-11zM4 4v1.5h8V4H4zm0 3v1.5h8V7H4zm0 3v1.5h5V10H4z"/></svg>
           <span data-en="Method" data-zh="方法">Method</span>
@@ -61,46 +65,19 @@
     </div>
   </header>
 
-  <!-- ================= TEASER & INTERACTIVE 5-HAND VIEWER ================= -->
-  <section class="teaser-section">
+  <!-- ================= TEASER VIDEO (TORQUE RAMP COMPARISON) ================= -->
+  <section id="teaser-demo" class="teaser-section">
     <div class="container">
       <div class="tldr-box" data-en="<strong>TL;DR:</strong> A torque-aware refinement step after Dexonomy raises torque tolerance on a power drill at <strong>equal grip stability</strong> on <strong>4 of 5 hands (1.08–1.70×, pooled +0.52 N·m, t = 13.7)</strong> and raises raw mean tolerance on <strong>all 5 hands (1.3–2.3×)</strong>, while generalizing to unseen torque axes (±y) and rotating x–y loads." data-zh="<strong>TL;DR：</strong> 在 Dexonomy 之後加入跟手無關的<strong>力學抗扭能力優化（rec）</strong>，在電鑽上<strong>控制握持穩定度相同</strong>時讓 <strong>4 / 5 隻手顯著更抗扭（1.08–1.70×，合併 +0.52 N·m, t = 13.7）</strong>，未控穩定度的平均抗扭力則在 <strong>全部 5 隻手提升 1.3–2.3×</strong>，且能推廣到未優化的 y 軸與旋轉扭力。">
         <strong>TL;DR:</strong> A torque-aware refinement step after Dexonomy raises torque tolerance on a power drill at <strong>equal grip stability</strong> on <strong>4 of 5 hands (1.08–1.70×, pooled +0.52 N·m, t = 13.7)</strong> and raises raw mean tolerance on <strong>all 5 hands (1.3–2.3×)</strong>, while generalizing to unseen torque axes (±y) and rotating x–y loads.
       </div>
 
-      <div class="viewer-controls" id="hand-selector" role="tablist" aria-label="Select hand">
-        <button class="ctrl-btn active" data-hand="shadow" type="button">Shadow (5F)</button>
-        <button class="ctrl-btn" data-hand="dex3" type="button">Dex3-1 (3F)</button>
-        <button class="ctrl-btn" data-hand="leap" type="button">LEAP (4F)</button>
-        <button class="ctrl-btn" data-hand="mano" type="button">MANO (Human)</button>
-        <button class="ctrl-btn" data-hand="allegro" type="button">Allegro (4F)</button>
-      </div>
-
-      <div class="stat-bar">
-        <div class="stat-cell">
-          <span class="lbl">Mean Q (base → rec)</span>
-          <span class="val" id="stat-q">2.10 → 3.77 N·m</span>
-        </div>
-        <div class="stat-cell">
-          <span class="lbl">Median S_min (base → rec)</span>
-          <span class="val" id="stat-s">16.0 → 46.4 N</span>
-        </div>
-        <div class="stat-cell">
-          <span class="lbl">Equal-Stability ΔQ (t)</span>
-          <span class="val pos" id="stat-delta">+0.44 N·m (3.1)</span>
-        </div>
-        <div class="stat-cell">
-          <span class="lbl">Matched-Pair Ratio</span>
-          <span class="val pos" id="stat-ratio">1.08×</span>
-        </div>
-      </div>
-
       <figure>
-        <div class="figure-frame">
-          <img id="hand-plot-img" src="media/a8_48/q_vs_s_x_shadow.png" alt="Torque tolerance Q vs grip stability S_min under Protocol B for Shadow Hand" />
+        <div class="video-frame">
+          <video autoplay muted loop playsinline controls preload="metadata" src="media/videos/demo_torque_drill_shadow.mp4"></video>
         </div>
-        <figcaption class="figure-caption" id="hand-plot-note">
-          <strong>Shadow (5F), Protocol B (A8.48):</strong> Dots show individual test grasps; solid lines show binned medians; gray dashed line repeats the <code>base</code> median for direct equal-S_min comparison.
+        <figcaption class="figure-caption" data-en="<strong>Protocol B Torque Ramp on the Power Drill (Shadow Hand, same source grasp):</strong> Torque ramps at 0.5 N·m/s with gravity on. Standard refinement (<code>base</code>, left) slips at <strong>0.50 N·m</strong>; our torque-capacity refinement (<code>r16y</code>, right) holds up to <strong>5.74 N·m</strong>." data-zh="<strong>電鑽扭矩遞增測試（Shadow Hand、同一來源握法、測試方式 B）：</strong> 承重並以 0.5 N·m/s 遞增扭矩。一般修正（<code>base</code>，左）在 <strong>0.50 N·m</strong> 滑脫；我們的抗扭優化（<code>r16y</code>，右）穩穩撐到 <strong>5.74 N·m</strong>。">
+          <strong>Protocol B Torque Ramp on the Power Drill (Shadow Hand, same source grasp):</strong> Torque ramps at 0.5 N·m/s with gravity on. Standard refinement (<code>base</code>, left) slips at <strong>0.50 N·m</strong>; our torque-capacity refinement (<code>r16y</code>, right) holds up to <strong>5.74 N·m</strong>.
         </figcaption>
       </figure>
     </div>
@@ -159,6 +136,16 @@
         </div>
       </div>
 
+      <h3 class="subsection-title" data-en="Optimization Trajectory: Standard vs. Ours (Shadow Hand)" data-zh="優化過程對照：一般修正 vs. 我們的方法（Shadow Hand）">Optimization Trajectory: Standard vs. Ours (Shadow Hand)</h3>
+      <figure style="margin-bottom:28px;">
+        <div class="video-frame">
+          <video autoplay muted loop playsinline controls preload="metadata" src="media/videos/demo_refine_drill_shadow.mp4"></video>
+        </div>
+        <figcaption class="figure-caption" data-en="<strong>Adam Refinement (iterations 0 → 1599, same source grasp):</strong> Standard refinement (<code>base</code>, left) stops at 6 links in contact (LP capacity <strong>0.00 N·m</strong>); our torque-capacity objective (<code>r16y</code>, right) recruits <strong>14 links</strong> onto the handle and raises LP capacity to <strong>1.00 N·m</strong>." data-zh="<strong>Adam 優化過程（迭代 0 → 1599，同一來源握法）：</strong> 一般修正（<code>base</code>，左）停在 6 個接觸指節（LP 抗扭能力 <strong>0.00 N·m</strong>）；加入抗扭項與指節招募（<code>r16y</code>，右）後拉進 <strong>14 個接觸指節</strong>，LP 抗扭能力升至 <strong>1.00 N·m</strong>。">
+          <strong>Adam Refinement (iterations 0 → 1599, same source grasp):</strong> Standard refinement (<code>base</code>, left) stops at 6 links in contact (LP capacity <strong>0.00 N·m</strong>); our torque-capacity objective (<code>r16y</code>, right) recruits <strong>14 links</strong> onto the handle and raises LP capacity to <strong>1.00 N·m</strong>.
+        </figcaption>
+      </figure>
+
       <h3 class="subsection-title" data-en="Refinement Progression (Power Drill ±x, Protocol B)" data-zh="優化設定演進比較（電鑽 ±x，測試方式 B）">Refinement Progression (Power Drill ±x, Protocol B)</h3>
       <div class="table-wrap">
         <table class="bt">
@@ -187,6 +174,43 @@
   <section id="results" class="section band">
     <div class="container">
       <h2 class="section-title" data-en="Quantitative Results: Power Drill (Protocol B)" data-zh="量化實驗結果：電鑽（測試方式 B）">Quantitative Results: Power Drill (Protocol B)</h2>
+
+      <h3 class="subsection-title" style="text-align:center; margin-top:0;" data-en="Interactive 5-Hand Regression Curves: Q vs. Grip Stability S_min (A8.48)" data-zh="互動式五手回歸曲線：抗扭力 Q 對握持穩定度 S_min（A8.48）">Interactive 5-Hand Regression Curves: Q vs. Grip Stability S_min (A8.48)</h3>
+      <div class="viewer-controls" id="hand-selector" role="tablist" aria-label="Select hand">
+        <button class="ctrl-btn active" data-hand="shadow" type="button">Shadow (5F)</button>
+        <button class="ctrl-btn" data-hand="dex3" type="button">Dex3-1 (3F)</button>
+        <button class="ctrl-btn" data-hand="leap" type="button">LEAP (4F)</button>
+        <button class="ctrl-btn" data-hand="mano" type="button">MANO (Human)</button>
+        <button class="ctrl-btn" data-hand="allegro" type="button">Allegro (4F)</button>
+      </div>
+
+      <div class="stat-bar">
+        <div class="stat-cell">
+          <span class="lbl">Mean Q (base → rec)</span>
+          <span class="val" id="stat-q">2.10 → 3.77 N·m</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Median S_min (base → rec)</span>
+          <span class="val" id="stat-s">16.0 → 46.4 N</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Equal-Stability ΔQ (t)</span>
+          <span class="val pos" id="stat-delta">+0.44 N·m (3.1)</span>
+        </div>
+        <div class="stat-cell">
+          <span class="lbl">Matched-Pair Ratio</span>
+          <span class="val pos" id="stat-ratio">1.08×</span>
+        </div>
+      </div>
+
+      <figure style="margin-bottom:34px;">
+        <div class="figure-frame">
+          <img id="hand-plot-img" src="media/a8_48/q_vs_s_x_shadow.png" alt="Torque tolerance Q vs grip stability S_min under Protocol B for Shadow Hand" />
+        </div>
+        <figcaption class="figure-caption" id="hand-plot-note">
+          <strong>Shadow (5F), Protocol B (A8.48):</strong> Dots show individual test grasps; solid lines show binned medians; gray dashed line repeats the <code>base</code> median for direct equal-S_min comparison.
+        </figcaption>
+      </figure>
 
       <div class="viewer-controls" id="axis-selector">
         <button class="ctrl-btn active" data-axis="x" type="button">Chuck Axis ±x (Optimized, A8.48)</button>
